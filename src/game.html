@@ -1,0 +1,1757 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>외계행성 농장</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#05070f;overflow:hidden;color:#dff6ff;
+  font-family:"Galmuri11","NeoDunggeunmo","DungGeunMo","Malgun Gothic","Apple SD Gothic Neo",sans-serif;user-select:none}
+#gl{position:absolute;left:0;top:0;image-rendering:pixelated;image-rendering:crisp-edges}
+#float{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.ft{position:absolute;transform:translate(-50%,-100%);font-weight:bold;font-size:15px;white-space:nowrap;
+  text-shadow:0 2px 0 #05070f,2px 0 0 #05070f,-2px 0 0 #05070f,0 -2px 0 #05070f}
+img.px{image-rendering:pixelated;image-rendering:crisp-edges}
+.box{background:rgba(8,12,32,.88);box-shadow:0 0 0 2px #0a0f28,0 0 0 4px #3f7fd0,0 0 0 6px #0a0f28;border-radius:2px}
+#hudTL{position:absolute;left:14px;top:14px;padding:8px 12px;min-width:230px;font-size:14px;line-height:1.5}
+#hudTL .pl{font-size:17px;color:#7ff0ff;font-weight:bold}
+#hudTL .row{display:flex;align-items:center;gap:6px}
+#hudTL img{width:20px;height:20px}
+#hudTR{position:absolute;right:14px;top:14px;padding:8px 12px;font-size:17px;font-weight:bold;display:flex;gap:16px}
+#hudTR span{display:flex;align-items:center;gap:6px}
+#hudTR img{width:24px;height:24px}
+#hint{position:absolute;left:50%;top:14px;transform:translateX(-50%);padding:6px 14px;font-size:14px;color:#ffe9a8;max-width:46vw;text-align:center}
+#hotbar{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:6px;padding:6px}
+.slot{position:relative;width:58px;height:58px;background:#101836;box-shadow:inset 0 0 0 2px #24345f;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.slot.sel{box-shadow:inset 0 0 0 2px #7ff0ff,0 0 10px #3fd8ff}
+.slot.off{opacity:.3}
+.slot img{width:44px;height:44px}
+.slot .k{position:absolute;left:3px;top:1px;font-size:11px;color:#8aa4d6}
+.slot .n{position:absolute;right:3px;bottom:1px;font-size:12px;font-weight:bold;text-shadow:0 1px 0 #000}
+.slot .bar{position:absolute;left:5px;right:5px;bottom:3px;height:4px;background:#0a1028}
+.slot .bar i{display:block;height:100%;background:#4fe0ff}
+#toolname{position:absolute;left:50%;bottom:86px;transform:translateX(-50%);font-size:14px;color:#bfe6ff;text-shadow:0 2px 0 #000;white-space:nowrap}
+#info{position:absolute;left:14px;bottom:14px;padding:8px 12px;font-size:13px;line-height:1.55;min-width:210px;max-width:300px}
+#info:empty{display:none}
+#info b{color:#7ff0ff}
+.meter{display:inline-block;width:80px;height:7px;background:#0a1028;vertical-align:middle;box-shadow:0 0 0 1px #24345f}
+.meter i{display:block;height:100%}
+#toasts{position:absolute;right:14px;top:70px;display:flex;flex-direction:column;gap:6px;align-items:flex-end;pointer-events:none}
+.toast{padding:6px 12px;font-size:14px;animation:tin .25s ease-out}
+@keyframes tin{from{transform:translateX(30px);opacity:0}}
+#modal{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(3,5,14,.45)}
+#modal.on{display:flex}
+#panel{width:min(860px,94vw);max-height:86vh;overflow:auto;padding:16px 20px}
+#panel h2{margin:0 0 10px;font-size:20px;color:#7ff0ff;display:flex;align-items:center;gap:10px}
+#panel h2 img{width:32px;height:32px}
+#panel .x{margin-left:auto}
+button{font:inherit;color:#dff6ff;background:#173064;border:0;padding:5px 12px;cursor:pointer;box-shadow:inset 0 0 0 2px #3f7fd0;font-size:14px}
+button:hover{background:#21458c}
+button:disabled{opacity:.35;cursor:default;background:#173064}
+button.gold{background:#5a4416;box-shadow:inset 0 0 0 2px #e0b040}
+.tabs{display:flex;gap:6px;margin-bottom:10px}
+.tabs button.on{background:#2c6bd0;box-shadow:inset 0 0 0 2px #7ff0ff}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:5px 6px;text-align:left;border-bottom:1px solid #1c2a55}
+th{color:#8aa4d6;font-weight:normal;font-size:12px}
+td img{width:32px;height:32px;vertical-align:middle}
+.up{color:#6dffb0}.down{color:#ff7a9a}
+.chip{display:inline-block;padding:0 5px;margin:1px;font-size:12px;font-weight:bold;background:#0b1430;box-shadow:inset 0 0 0 1px currentColor}
+.tree{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.tcol h4{margin:0 0 6px;font-size:12px;color:#8aa4d6;font-weight:normal}
+.node{padding:8px;margin-bottom:8px;background:#0d1533;box-shadow:inset 0 0 0 2px #24345f;font-size:12px;line-height:1.45}
+.node.done{box-shadow:inset 0 0 0 2px #3fe0a0;background:#0c2a2a}
+.node.avail{box-shadow:inset 0 0 0 2px #7ff0ff}
+.node.lock{opacity:.5}
+.node b{font-size:13px;color:#dff6ff;display:block}
+.node .c{color:#ffe08a}
+.node button{margin-top:5px;width:100%;padding:3px}
+.planet{display:flex;gap:14px;align-items:center;padding:10px;margin-bottom:8px;background:#0d1533;box-shadow:inset 0 0 0 2px #24345f}
+.planet .sw{width:60px;height:60px;flex:none;image-rendering:pixelated;box-shadow:0 0 0 2px #0a0f28}
+.planet div.t{flex:1;font-size:13px;line-height:1.5}
+.planet b{font-size:16px;color:#7ff0ff}
+#fade{position:absolute;inset:0;background:#02030a;opacity:0;pointer-events:none;transition:opacity .45s}
+#title{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,rgba(5,8,25,.55),rgba(2,3,10,.92))}
+#title .in{text-align:center;padding:28px 40px}
+#title h1{margin:0 0 6px;font-size:44px;color:#7ff0ff;letter-spacing:4px;text-shadow:0 0 18px #2fb8ff,0 4px 0 #0a1a50}
+#title p{color:#a9c4ee;font-size:14px;line-height:1.7;margin:8px 0 18px}
+#title button{font-size:18px;padding:8px 26px;margin:0 6px}
+.keys{display:grid;grid-template-columns:auto auto;gap:3px 16px;text-align:left;font-size:13px;color:#bcd2f5;margin:14px auto 0;width:max-content}
+.keys b{color:#7ff0ff}
+</style>
+<style>
+/* ===== NeoDunggeunmo (neodgm v1.601, SIL OFL 1.1, github.com/neodgm/neodgm) + generated pixel UI skin ===== */
+/*__FONT__*/
+html,body,button{font-family:"NeoDunggeunmo",monospace;-webkit-font-smoothing:none;font-smooth:never;font-weight:normal!important}
+b,strong,h1,h2,h4,.pl,#hudTR{font-weight:normal!important}
+body:not(.playing) #hudTL,body:not(.playing) #hudTR,body:not(.playing) #hint,body:not(.playing) #hotbar,
+body:not(.playing) #toolname,body:not(.playing) #info,body:not(.playing) #menu{display:none}
+.box,.frame,.slot,button,.node,.planet,.tabs button{image-rendering:pixelated;border-style:solid;background:none;box-shadow:none;border-radius:0}
+.box{border-width:var(--pb);border-image:var(--ui-panel) var(--ps) fill stretch;background:none;box-shadow:none}
+.frame{border-width:var(--fb);border-image:var(--ui-frame) var(--fs) fill stretch}
+#hudTL,#hudTR,#hint,#info,.toast{border-width:var(--fb);border-image:var(--ui-frame) var(--fs) fill stretch;padding:4px 8px}
+#hudTL{font-size:16px;line-height:1.35;min-width:250px}
+#hudTL .pl{font-size:16px}
+#hudTR{font-size:16px;gap:14px;align-items:center}
+#hint{font-size:16px;top:12px;padding:4px 12px}
+#info{font-size:16px;line-height:1.3;bottom:12px}
+.toast{font-size:16px}
+#hotbar{gap:2px;padding:6px 8px;bottom:10px}
+.slot{width:64px;height:64px;border-width:var(--sb);border-image:var(--ui-slot) var(--ss) fill stretch}
+.slot.sel{border-image:var(--ui-slot-sel) var(--ss) fill stretch;box-shadow:none}
+.slot img{width:44px;height:44px;margin:-8px}
+.slot .k{font-size:16px;left:2px;top:-2px}
+.slot .n{font-size:16px;right:2px;bottom:-2px}
+#toolname{font-size:16px;bottom:96px}
+button{font-size:16px;padding:2px 10px;border-width:var(--bb);border-image:var(--ui-btn) var(--bs) fill stretch;color:#eaf8ff;text-shadow:0 2px 0 #0a1638}
+button:hover:not(:disabled){border-image:var(--ui-btn-hot) var(--bs) fill stretch;background:none;color:#05202a;text-shadow:none}
+button.gold{border-image:var(--ui-btn-gold) var(--bs) fill stretch;box-shadow:none;color:#2a1a02;text-shadow:none}
+button:disabled{background:none;filter:grayscale(.8) brightness(.7);opacity:.6}
+button:active:not(:disabled){transform:translateY(2px)}
+.tabs{gap:2px;border-bottom:2px solid #3f7fd0;margin-bottom:12px}
+.tabs button{padding:2px 18px;filter:brightness(.55) saturate(.7)}
+.tabs button:hover{filter:brightness(.8)}
+.tabs button.on{filter:none;border-image:var(--ui-btn-hot) var(--bs) fill stretch;color:#05202a;text-shadow:none}
+#panel{padding:6px 14px}
+#panel h2{font-size:32px;line-height:1;margin:2px 0 12px;padding-bottom:8px;border-bottom:2px dashed #2c4f8f}
+#panel p,#panel div,#panel td{font-size:16px}
+table{font-size:16px}
+th{font-size:16px}
+.chip{font-size:16px}
+.node{border-width:var(--sb);border-image:var(--ui-slot) var(--ss) fill stretch;padding:2px 4px;font-size:16px;line-height:1.3}
+.node.avail{border-image:var(--ui-slot-sel) var(--ss) fill stretch;box-shadow:none}
+.node.done{border-image:var(--ui-frame) var(--fs) fill stretch;box-shadow:none;background:none}
+.node b{font-size:16px;color:#7ff0ff}
+.tcol h4{font-size:16px}
+.planet{border-width:var(--fb);border-image:var(--ui-frame) var(--fs) fill stretch;padding:4px 8px}
+.planet b{font-size:16px}
+.planet div.t{font-size:16px}
+.ft{font-size:16px}
+#title .in{padding:10px 30px}
+#title h1{font-size:64px;font-weight:normal;letter-spacing:2px}
+#title p{font-size:16px}
+#title button{font-size:32px;padding:0 24px}
+.keys{font-size:16px}
+#menu{position:absolute;right:14px;top:62px;display:flex;gap:4px}
+#toasts{top:104px}
+.tabs button.on{background:#1d5a9a}
+#menu button{padding:0 8px}
+.meter{box-shadow:0 0 0 2px #24345f}
+#panel{position:relative}
+.rbar{position:absolute;right:150px;top:14px;font-size:16px;display:flex;align-items:center;gap:4px}
+.rbar img{width:24px;height:24px}
+.rtree{position:relative;margin:0 auto 6px}
+.rtree svg{position:absolute;left:0;top:0;pointer-events:none}
+.rhead{position:absolute;top:0;text-align:center;font-size:16px;color:#9aa6c8}
+.rnode{position:absolute;width:52px;height:52px;border-style:solid;border-width:12px;border-image:var(--ui-slot) 6 fill stretch;image-rendering:pixelated;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.rnode img{width:40px;height:40px;margin:-10px;image-rendering:pixelated}
+.rnode.lock{filter:grayscale(1) brightness(.45)}
+.rnode.avail{filter:saturate(.6) brightness(.8)}
+.rnode.ready{border-image:var(--ui-slot-sel) 6 fill stretch;animation:rpulse 1.2s steps(2) infinite}
+.rnode.done{border-image:var(--ui-btn-gold) 5 fill stretch}
+.rnode:hover{transform:translateY(-2px)}
+@keyframes rpulse{50%{filter:brightness(1.35)}}
+#rtip{position:absolute;display:none;width:260px;z-index:5;font-size:16px;line-height:1.35;pointer-events:none;padding:2px 6px}
+@media (max-width:900px){#hint{top:110px;max-width:80vw}#toasts{top:150px}#hudTL{min-width:0}}
+@media (max-width:760px){.slot{width:50px;height:50px;border-width:10px}.slot img{width:36px;height:36px}#toolname{bottom:78px}}
+.slot[data-k]::before{content:attr(data-k);position:absolute;left:3px;top:-3px;font-size:16px;color:#9aa6c8;z-index:1}
+.slot.empty{opacity:.55}
+.slot.zero img{filter:grayscale(1) brightness(.6)}
+.slot.drop{border-image:var(--ui-btn-gold) 5 fill stretch!important}
+.slot.eq::after{content:'';position:absolute;right:2px;top:2px;width:6px;height:6px;background:#f2c66d}
+.dragghost{position:fixed;width:48px;height:48px;transform:translate(-50%,-50%);pointer-events:none;z-index:999;opacity:.9}
+.invhint{font-size:16px;color:#9aa6c8;margin:-4px 0 8px}
+.invrow{display:flex;gap:2px;justify-content:center;padding:6px;margin-bottom:8px;background:rgba(0,0,0,.25)}
+#invArea h4{margin:10px 0 4px;font-size:16px;color:#f2c66d;font-weight:normal}
+#invArea h4 span{color:#9aa6c8;margin-left:8px}
+.invgrid{display:flex;flex-wrap:wrap;gap:2px}
+.invgrid .none{font-size:16px;color:#6a7598;padding:8px}
+#panel .slot{cursor:grab}#rtip .tn{color:#f2c66d;font-size:16px;margin-bottom:2px}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="float"></div>
+<div id="hudTL" class="box"></div>
+<div id="hint" class="box"></div>
+<div id="hudTR" class="box"></div>
+<div id="toolname"></div>
+<div id="hotbar" class="box"></div>
+<div id="info" class="box"></div>
+<div id="menu"><button data-m="inv" class="gold">가방 I</button><button data-m="help">도움말 H</button><button data-m="fert">지력 F</button><button data-m="save">저장</button></div>
+<div id="toasts"></div>
+<div id="modal"><div id="panel" class="box"></div></div>
+<div id="fade"></div>
+<div id="title"><div class="in box">
+  <h1>외계행성 농장</h1>
+  <p>차가운 외계 행성에 정착한 우주 농부가 되어 외계 식물을 키우세요.<br>수확물을 팔아 연구하고, 땅을 개간하고, 새로운 행성으로 나아가세요.</p>
+  <div><button id="btnNew">새 게임</button><button id="btnCont" class="gold">이어하기</button></div>
+  <div class="keys">
+    <b>WASD / 방향키</b><span>이동</span>
+    <b>E / Space / 클릭</b><span>도구 사용 · 상호작용 · 수확</span>
+    <b>1 ~ 0 / 휠</b><span>도구 선택</span>
+    <b>Q</b><span>씨앗 종류 바꾸기</span>
+    <b>F</b><span>지력 오버레이</span>
+    <b>H</b><span>도움말</span>
+  </div>
+</div></div>
+
+<script>
+/*__ASSETS__*/
+</script>
+<script>
+'use strict';
+// ============================================================ DATA
+const T = 32, MW = 26, MH = 22, SEC_PER_HOUR = 6;
+const SEASONS = [
+  {n:'결빙기', icon:['icons',3,2]}, {n:'해빙기', icon:['icons',1,2]},
+  {n:'개화기', icon:['icons',2,2]}, {n:'폭풍기', icon:['icons',0,2]}];
+const GRADES = [
+  {n:'일반', k:'C', mul:1,   data:1, col:'#a9b8d8'},
+  {n:'우수', k:'B', mul:1.5, data:2, col:'#5ff2c8'},
+  {n:'희귀', k:'A', mul:2.2, data:4, col:'#c79bff'},
+  {n:'전설', k:'S', mul:4,   data:8, col:'#ffe066'}];
+const CROPS = {
+  tuber:  {n:'별감자',     sheet:'crops_a', row:0, hours:30,  price:22,  seed:10,  drain:8,  seasons:[0,1], spec:'frigia', req:null},
+  berry:  {n:'루미베리',   sheet:'crops_a', row:1, hours:44,  price:30,  seed:25,  drain:6,  seasons:[1,2], spec:'nebula', req:'berry', regrow:20},
+  crystal:{n:'크리스탈 잎', sheet:'crops_a', row:2, hours:56,  price:72,  seed:30,  drain:14, seasons:[0,3], spec:'volta',  req:'crystal'},
+  shroom: {n:'네뷸라 버섯', sheet:'crops_a', row:3, hours:36,  price:48,  seed:22,  drain:5,  seasons:[1,3], spec:'nebula', req:'shroom'},
+  gourd:  {n:'보이드 호박', sheet:'crops_b', row:0, hours:96,  price:190, seed:70,  drain:22, seasons:[0,2], spec:'frigia', req:'gourd'},
+  comet:  {n:'코멧 덩굴',   sheet:'crops_b', row:1, hours:70,  price:62,  seed:80,  drain:12, seasons:[2,3], spec:'volta',  req:'comet', regrow:30},
+  plasma: {n:'플라즈마 꽃', sheet:'crops_b', row:2, hours:80,  price:215, seed:90,  drain:18, seasons:[1,3], spec:'volta',  req:'plasma'},
+  aurora: {n:'오로라 난초', sheet:'crops_b', row:3, hours:120, price:430, seed:160, drain:24, seasons:[0,2], spec:'nebula', req:'aurora'},
+};
+const CROP_IDS = Object.keys(CROPS);
+const PLANETS = {
+  frigia:{n:'프리지아', sub:'얼음 행성', ground:'ground_frigia', moistH:20, grow:0.9, pest:0.6, fert:55,
+    tint:[1.0,1.0,1.0], wild:[[0,0],[0,0],[1,0],[2,0]], border:[[3,0],[0,0],[2,0],[3,0]], weather:'snow', route:null,
+    desc:'수분 증발 느림(20시간) · 성장 -10% · 해충 적음', specs:'별감자, 보이드 호박'},
+  nebula:{n:'네뷸라', sub:'성운 습지', ground:'ground_nebula', moistH:15, grow:1.25, pest:1.8, fert:68,
+    tint:[0.97,1.04,0.93], wild:[[1,0],[1,0],[0,0],[1,0]], border:[[3,0],[3,0],[1,0],[0,0]], weather:'spore', route:'route_nebula',
+    desc:'성장 +25% · 해충 매우 많음 · 수분 15시간', specs:'루미베리, 네뷸라 버섯, 오로라 난초'},
+  volta:{n:'볼타', sub:'자기폭풍 행성', ground:'ground_volta', moistH:9, grow:1.0, pest:1.0, fert:88,
+    tint:[1.06,0.94,1.0], wild:[[2,0],[2,0],[0,0],[1,0]], border:[[2,0],[3,0],[2,0],[0,0]], weather:'spark', route:'route_volta',
+    desc:'지력 매우 높음 · 수분 증발 빠름(9시간) · 번개 폭풍', specs:'크리스탈 잎, 코멧 덩굴, 플라즈마 꽃'},
+};
+const PLANET_IDS = Object.keys(PLANETS);
+// research tree: c = column (tier), r = row in the tree view, ic = icon ref
+const RI = (c, r) => ['research_icons', c, r];
+const CI = id => [CROPS[id].sheet, 4, CROPS[id].row];
+const RESEARCH = [
+  {id:'analyzer',  c:0, r:0, ic:RI(0,0), n:'토양 분석기',     cost:50,   d:2,   req:[], desc:'정확한 지력 수치와 수확 등급 확률을 표시합니다.'},
+  {id:'berry',     c:0, r:2, ic:CI('berry'), n:'루미베리 재배', cost:60,  d:3,   req:[], desc:'빛나는 베리. 수확 후 다시 열매를 맺습니다.'},
+  {id:'bigcan',    c:0, r:4, ic:RI(1,0), n:'대용량 물탱크',   cost:100,  d:4,   req:[], desc:'물뿌리개 용량 15 → 40'},
+  {id:'fence',     c:0, r:6, ic:RI(1,1), n:'전기 울타리',     cost:80,   d:3,   req:[], desc:'외계생명체를 막고 감전시키는 울타리 (상점 구매)'},
+  {id:'fert',      c:1, r:0, ic:RI(3,0), n:'비료 합성',       cost:140,  d:8,   req:['analyzer'], desc:'비료로 지력 +25 (상점 구매)'},
+  {id:'seedbank',  c:1, r:1, ic:RI(4,4), n:'종자 은행',       cost:160,  d:8,   req:['analyzer'], desc:'모든 씨앗 가격 25% 할인'},
+  {id:'crystal',   c:1, r:2, ic:CI('crystal'), n:'크리스탈 잎 재배', cost:180, d:10, req:['berry'], desc:'결정질 잎. 결빙기·폭풍기에 잘 자랍니다.'},
+  {id:'shroom',    c:1, r:3, ic:CI('shroom'), n:'네뷸라 버섯 재배', cost:160, d:8,  req:['berry'], desc:'지력 소모가 매우 적은 버섯'},
+  {id:'drone',     c:1, r:4, ic:RI(4,0), n:'개간 드론',       cost:220,  d:10,  req:['bigcan'], desc:'황무지 개간 비용 50% 감소'},
+  {id:'boots',     c:1, r:5, ic:RI(2,1), n:'로켓 부츠',       cost:200,  d:9,   req:['bigcan'], desc:'이동 속도 +35%'},
+  {id:'blaster2',  c:1, r:6, ic:RI(2,0), n:'고출력 퇴치기',   cost:240,  d:10,  req:['fence'], desc:'퇴치기 피해량 2배'},
+  {id:'eco',       c:2, r:0, ic:RI(4,1), n:'친환경 농약',     cost:300,  d:16,  req:['fert'], desc:'농약이 3x3 범위에 작용하고 지력을 해치지 않습니다.'},
+  {id:'compost',   c:2, r:1, ic:RI(3,2), n:'퇴비화',          cost:280,  d:14,  req:['fert'], desc:'시든 작물을 치우면 그 밭의 지력 +12'},
+  {id:'gourd',     c:2, r:2, ic:CI('gourd'), n:'보이드 호박 재배', cost:450, d:22, req:['crystal'], desc:'오래 걸리지만 비싼 호박'},
+  {id:'route_nebula', c:2, r:3, ic:RI(0,1), n:'네뷸라 항로',  cost:400,  d:15,  req:['shroom','bigcan'], desc:'성운 습지 행성 네뷸라로 이동할 수 있습니다.'},
+  {id:'sprinkler', c:2, r:4, ic:RI(3,1), n:'자동 스프링클러', cost:380,  d:18,  req:['drone'], desc:'주변 8칸에 하루 2번 자동 급수 (상점 구매)'},
+  {id:'tools',     c:2, r:5, ic:RI(2,4), n:'황금 물뿌리개',   cost:350,  d:16,  req:['boots'], desc:'물주기가 가로 3칸에 한 번에 적용됩니다.'},
+  {id:'turret',    c:2, r:6, ic:RI(1,2), n:'자동 포탑',       cost:450,  d:20,  req:['blaster2'], desc:'근처 외계생명체를 자동으로 쏘는 포탑 (상점 구매)'},
+  {id:'nitro',     c:3, r:0, ic:RI(4,2), n:'질소 고정균',     cost:700,  d:32,  req:['eco'], desc:'빈 밭의 지력 회복 속도 2배'},
+  {id:'market',    c:3, r:1, ic:RI(2,3), n:'시장 분석',       cost:600,  d:28,  req:['seedbank','compost'], desc:'모든 작물 판매가 +12%'},
+  {id:'comet',     c:3, r:2, ic:CI('comet'), n:'코멧 덩굴 재배', cost:520, d:24, req:['route_nebula'], desc:'다시 열리는 혜성 꼬투리'},
+  {id:'route_volta', c:3, r:3, ic:RI(0,2), n:'볼타 항로',     cost:900,  d:35,  req:['route_nebula'], desc:'자기폭풍 행성 볼타로 이동할 수 있습니다.'},
+  {id:'sprinkler2',c:3, r:4, ic:RI(0,3), n:'고급 스프링클러', cost:750,  d:30,  req:['sprinkler'], desc:'스프링클러 급수 범위 5x5'},
+  {id:'overcharge',c:3, r:5, ic:RI(2,2), n:'과충전 셀',       cost:650,  d:28,  req:['tools','blaster2'], desc:'퇴치기 연사 속도 2배'},
+  {id:'turret2',   c:3, r:6, ic:RI(1,3), n:'테슬라 포탑',     cost:900,  d:36,  req:['turret'], desc:'포탑 사거리 증가, 피해 2배, 연사 강화'},
+  {id:'gene',      c:4, r:0, ic:RI(4,3), n:'유전자 개량',     cost:1300, d:55,  req:['nitro'], desc:'높은 등급이 나올 확률 증가'},
+  {id:'cryo',      c:4, r:1, ic:RI(3,3), n:'냉동 저장고',     cost:1100, d:45,  req:['market'], desc:'판매해도 시세가 절반만 떨어집니다.'},
+  {id:'plasma',    c:4, r:2, ic:CI('plasma'), n:'플라즈마 꽃 재배', cost:1000, d:45, req:['comet','route_volta'], desc:'전기를 머금은 고가의 꽃'},
+  {id:'aurora',    c:4, r:3, ic:CI('aurora'), n:'오로라 난초 재배', cost:1600, d:65, req:['gourd','route_nebula'], desc:'은하에서 가장 귀한 난초'},
+  {id:'beacon',    c:4, r:5, ic:RI(3,4), n:'경보 비컨',       cost:800,  d:34,  req:['overcharge'], desc:'침입 경보가 3시간 일찍 울리고 침입자가 25% 느려집니다.'},
+  {id:'shield',    c:4, r:6, ic:RI(0,4), n:'행성 방어막',     cost:1400, d:58,  req:['turret2'], desc:'침입하는 외계생명체 수 40% 감소'},
+  {id:'federation',c:5, r:3, ic:RI(1,4), n:'은하 농업 연맹 인증', cost:5000, d:150, req:['plasma','aurora','gene'], desc:'최종 목표! 은하 최고의 농부로 인정받습니다.'},
+];
+const RES = Object.fromEntries(RESEARCH.map(r => [r.id, r]));
+const TOOLS = [
+  {id:'hoe',   n:'괭이',       icon:['icons',0,0], desc:'개간된 땅을 일궈 밭으로 · 시든 작물 제거'},
+  {id:'can',   n:'물뿌리개',   icon:['icons',1,0], desc:'밭에 물주기 · 급수탱크에서 보충'},
+  {id:'seed',  n:'씨앗',       icon:null,          desc:'밭에 씨앗 심기 (Q로 종류 변경)'},
+  {id:'pest',  n:'농약',       icon:['icons',3,0], desc:'해충 제거 (지력 -4)'},
+  {id:'blast', n:'퇴치기',     icon:['alien_items',2,3], desc:'외계생명체에게 플라즈마탄 발사 (클릭하면 마우스 방향)'},
+  {id:'drill', n:'개간 드릴',  icon:['icons',1,1], desc:'황무지 개간 · 작물/설치물 회수'},
+  {id:'fert',  n:'비료',       icon:['icons',0,1], desc:'밭의 지력 +25', req:'fert'},
+  {id:'spr',   n:'스프링클러', icon:['objects',0,1], desc:'설치하면 주변 자동 급수', req:'sprinkler'},
+  {id:'fence', n:'전기 울타리', icon:['alien_items',0,3], desc:'설치하면 외계생명체를 막고 감전', req:'fence'},
+  {id:'tur',   n:'자동 포탑',  icon:['alien_items',1,3], desc:'설치하면 근처 외계생명체를 자동 사격', req:'turret'},
+];
+const TOOL_BY = Object.fromEntries(TOOLS.map(t => [t.id, t]));
+const HAND = {id:'hand', n:'빈 손', icon:null, desc:'수확 · 상호작용만 가능 (가방에서 도구를 꺼내 배치하세요)'};
+const MACHINE = {spr:'sprinkler', fence:'fence', tur:'turret'};
+const DEFAULT_HOTBAR = ['hoe','can','seed','pest','blast','drill','fert',null,null,null];
+const curTool = () => TOOL_BY[S.hotbar[S.tool]] || HAND;
+const STRUCTS = [
+  {id:'home', x:3,  y:2, w:2, h:2, spr:['buildings',0,0], n:'거주 돔'},
+  {id:'lab',  x:8,  y:2, w:2, h:2, spr:['buildings',1,0], n:'연구소'},
+  {id:'shop', x:13, y:2, w:2, h:2, spr:['buildings',0,1], n:'교역 터미널'},
+  {id:'tank', x:17, y:3, w:1, h:1, spr:['objects',3,1],   n:'급수탱크'},
+  {id:'pad',  x:20, y:2, w:2, h:2, spr:['buildings',1,1], n:'발사대'},
+];
+const LAMPS = [[2,6],[8,6],[17,6],[23,6]];
+// farm = 3x2 grid of 6x6 plots, separated by 1-tile walking paths
+const PLOT_N = 6;
+const PLOTS = [];
+for (let r = 0; r < 2; r++) for (let c = 0; c < 3; c++) PLOTS.push({x: 3 + c*7, y: 7 + r*7});
+const PLOT_COST = [0, 180, 360, 600, 950, 1400];
+const FARM = {x0:3, y0:7, x1:22, y1:19};
+const plotAt = (x, y) => PLOTS.findIndex(p => x >= p.x && x < p.x + PLOT_N && y >= p.y && y < p.y + PLOT_N);
+const plotOpen = (i, pid = S.planet) => i >= 0 && !!farm(pid).plots[i];
+const nextPlotCost = () => PLOT_COST[Math.min(PLOT_COST.length - 1, farm().plots.filter(Boolean).length)];
+const GATE = [2, 3];   // gate opening: plot-relative columns on the top side
+function isPathTile(x, y){
+  if (x < 3 || x > 22 || y < 6 || y > 20) return false;
+  if (x === 9 || x === 16 || y === 13 || y === 20) return y >= 6;
+  if (y === 6) return PLOTS.some(p => p.y === 7 && (x === p.x + GATE[0] || x === p.x + GATE[1]));
+  return false;
+}
+const SHOP_ITEMS = [
+  {id:'pest', n:'농약', price:12, icon:['objects',2,3]},
+  {id:'fert', n:'비료', price:25, icon:['objects',1,3], req:'fert'},
+  {id:'fence', n:'전기 울타리', price:18, icon:['alien_items',0,3], req:'fence'},
+  {id:'sprinkler', n:'스프링클러', price:150, icon:['objects',0,1], req:'sprinkler'},
+  {id:'turret', n:'자동 포탑', price:220, icon:['alien_items',1,3], req:'turret'},
+];
+const ALIENS = {
+  jelly:  {n:'젤리 침입자', row:0, hp:2, spd:20, eat:6, full:3, data:2, cr:6,  dps:1},
+  crawler:{n:'가시 크롤러', row:1, hp:3, spd:40, eat:4.5, full:3, data:3, cr:9,  dps:1.5},
+  brute:  {n:'거대 브루트', row:2, hp:9, spd:15, eat:4, full:4, data:7, cr:24, dps:3, trample:true},
+};
+// glow strength per atlas cell: emissive map is derived from saturated bright pixels
+const GLOW = {
+  crops_a:[[0,0,0,.35,.35],[0,0,.4,1,1],[0,.3,.6,.9,.9],[0,.3,.7,1,1]],
+  crops_b:[[0,0,0,.5,.5],[0,.1,.4,1,1],[0,.2,.6,1,1],[0,.3,.7,1,1]],
+  objects:[[0,0,.6,.9],[.8,.6,0,.8],[1,.2,.9,.4],[.3,0,.3,.2]],
+  buildings:[[.45,.45],[.7,.45]],
+  character:[[.18,.18,.18,.18],[.18,.18,.18,.18],[.18,.18,.18,.18],[.18,.18,.18,.18]],
+  aliens:[[.55,.55,.6,.8],[.5,.5,.55,.8],[.45,.45,.5,.8],[.8,.4,.3,1]],
+  alien_items:[[0,0,0,0],[0,0,0,0],[0,0,0,0],[.8,.4,.3,1]],
+};
+const WHITE_GLOW = {'objects:0,2':1};
+
+// ============================================================ UTIL
+const $ = id => document.getElementById(id);
+const clamp = (v,a,b) => v < a ? a : v > b ? b : v;
+const lerp = (a,b,t) => a + (b-a)*t;
+const rnd = Math.random;
+const has = id => !!S.research[id];
+function mulberry(a){ return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const fmt = n => Math.floor(n).toLocaleString('ko-KR');
+
+// ============================================================ ASSETS
+const A = {};
+function loadImg(src){ return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; }); }
+function buildAtlas(name, img, cell, gkey = name){
+  const w = img.width, h = img.height;
+  const a = document.createElement('canvas'); a.width = w; a.height = h;
+  const ax = a.getContext('2d'); ax.drawImage(img, 0, 0);
+  const e = document.createElement('canvas'); e.width = w; e.height = h;
+  const ex = e.getContext('2d');
+  const src = ax.getImageData(0, 0, w, h), dst = ex.createImageData(w, h);
+  const g = GLOW[gkey];
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = (y*w + x)*4; if (src.data[i+3] < 128) continue;
+    const c = Math.floor(x/cell), r = Math.floor(y/cell);
+    const gs = g && g[r] ? (g[r][c] || 0) : 0;
+    let em = 0;
+    if (gs > 0) {
+      const R = src.data[i]/255, G = src.data[i+1]/255, B = src.data[i+2]/255;
+      const mx = Math.max(R,G,B), mn = Math.min(R,G,B), s = mx > 0 ? (mx-mn)/mx : 0;
+      em = clamp((s*mx - 0.32)/0.4, 0, 1);
+      if (WHITE_GLOW[gkey+':'+c+','+r]) em = Math.max(em, clamp((mx - 0.72)/0.2, 0, 1));
+      em *= gs;
+    }
+    dst.data[i] = src.data[i]*em; dst.data[i+1] = src.data[i+1]*em; dst.data[i+2] = src.data[i+2]*em; dst.data[i+3] = 255;
+  }
+  ex.putImageData(dst, 0, 0);
+  A[name] = {alb:a, emi:e, cell, img};
+}
+async function loadAssets(){
+  const cells = {crops_a:32, crops_b:32, character:32, objects:32, icons:32, buildings:64, research_icons:32, aliens:32, alien_items:32};
+  for (const k in ASSETS) {
+    if (k.startsWith('ui_')) continue;
+    const img = await loadImg(ASSETS[k]);
+    buildAtlas(k, img, cells[k] || img.width);
+  }
+  // hue-shifted variants of world objects for color variety (same saturation band)
+  buildAtlas('objects_w', hueShift(A.objects.img, 140, 0.9), 32, 'objects');
+  buildAtlas('objects_g', hueShift(A.objects.img, -75, 0.85), 32, 'objects');
+  // hard-edged drop shadow sprite
+  const sh = document.createElement('canvas'); sh.width = 26; sh.height = 8;
+  const sx = sh.getContext('2d'); sx.fillStyle = 'rgba(4,8,30,0.42)';
+  for (let y = 0; y < 8; y++) { const dy = (y - 3.5)/4; const hw = Math.round(13*Math.sqrt(Math.max(0, 1 - dy*dy))); sx.fillRect(13-hw, y, hw*2, 1); }
+  A.shadow = sh;
+}
+function hueShift(img, deg, satMul){
+  const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+  const x = c.getContext('2d'); x.drawImage(img, 0, 0);
+  const d = x.getImageData(0, 0, c.width, c.height), p = d.data;
+  for (let i = 0; i < p.length; i += 4) {
+    if (p[i+3] < 128) continue;
+    const r = p[i]/255, g = p[i+1]/255, b = p[i+2]/255, mx = Math.max(r,g,b), mn = Math.min(r,g,b), l = (mx+mn)/2;
+    if (mx - mn < 0.06) continue;
+    const dd = mx - mn, s = l > 0.5 ? dd/(2-mx-mn) : dd/(mx+mn);
+    let h = mx === r ? (g-b)/dd + (g < b ? 6 : 0) : mx === g ? (b-r)/dd + 2 : (r-g)/dd + 4;
+    h = ((h*60 + deg) % 360 + 360) % 360 / 360;
+    const S2 = Math.min(1, s*satMul), q = l < 0.5 ? l*(1+S2) : l + S2 - l*S2, pp = 2*l - q;
+    const f = t => { t = (t + 1) % 1; return t < 1/6 ? pp + (q-pp)*6*t : t < 1/2 ? q : t < 2/3 ? pp + (q-pp)*(2/3-t)*6 : pp; };
+    p[i] = f(h + 1/3)*255; p[i+1] = f(h)*255; p[i+2] = f(h - 1/3)*255;
+  }
+  x.putImageData(d, 0, 0); return c;
+}
+function objVar(x, y){
+  const hsh = ((x*73856093) ^ (y*19349663) ^ (S.planet.length*83492791)) >>> 0, v = hsh % 20;
+  return v < 9 ? 'objects' : v < 16 ? 'objects_w' : 'objects_g';
+}
+const iconCache = {};
+function iconURL(ref, scale = 2){
+  const key = ref.join(',') + ':' + scale;
+  if (iconCache[key]) return iconCache[key];
+  const at = A[ref[0]], s = at.cell;
+  const c = document.createElement('canvas'); c.width = s*scale; c.height = s*scale;
+  const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
+  x.drawImage(at.alb, ref[1]*s, ref[2]*s, s, s, 0, 0, s*scale, s*scale);
+  return iconCache[key] = c.toDataURL();
+}
+const icon = (ref, cls = 'px') => `<img class="${cls}" src="${iconURL(ref)}">`;
+const cropIcon = id => icon([CROPS[id].sheet, 4, CROPS[id].row]);
+
+// ============================================================ STATE
+let S = null;
+const SAVE_KEY = 'alien_farm_save_v1';
+function newState(){
+  const s = {
+    v:1, credits:120, data:0, time:6, planet:'frigia', planets:['frigia'],
+    inv:{}, seeds:{tuber:8}, items:{pest:2, fert:0, sprinkler:0, fence:0, turret:0}, res:{stone:0, crystal:0},
+    water:15, research:{}, earned:0, harvested:0, firstHarvest:{},
+    market:{}, farms:{}, tool:0, seed:'tuber', hint:0, won:false, hotbar:DEFAULT_HOTBAR.slice(), farmV:3,
+    player:{x:4*T+T, y:4*T+20, dir:0},
+  };
+  for (const id of CROP_IDS) s.market[id] = {m:1, target:1, hist:Array(24).fill(1)};
+  return s;
+}
+function genFarm(pid){
+  const P = PLANETS[pid], R = mulberry(pid.length*977 + pid.charCodeAt(0)*31);
+  const tiles = [];
+  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
+    const t = {t:'g', fert:clamp(P.fert + (R()-0.5)*30, 10, 100), moist:0, crop:null, last:null};
+    if (x === 0 || y === 0 || x === MW-1 || y === MH-1) { t.t = 'b'; t.o = P.border[Math.floor(R()*4)]; }
+    else if (y === 5) t.t = 'p';
+    else if (plotAt(x, y) >= 0) {
+      if (plotAt(x, y) !== 0) { t.t = 'w'; t.o = R() < 0.28 ? P.wild[Math.floor(R()*4)] : null; }
+    } else if (isPathTile(x, y)) t.t = 'p';
+    else if (R() < 0.22) t.d = R() < 0.5 ? [2,2] : [3,2];
+    tiles.push(t);
+  }
+  for (const st of STRUCTS) for (let y = st.y; y < st.y+st.h; y++) for (let x = st.x; x < st.x+st.w; x++) { const t = tiles[y*MW+x]; t.t = 'x'; t.st = st.id; t.d = null; }
+  for (const [x,y] of LAMPS) { const t = tiles[y*MW+x]; t.t = 'x'; t.st = 'lamp'; t.d = null; }
+  // keep doors clear of decor
+  for (const st of STRUCTS) { const t = tiles[(st.y+st.h)*MW + st.x]; if (t) t.d = null; }
+  return {tiles, clears:0, plots:[true, false, false, false, false, false]};
+}
+function farm(pid = S.planet){ if (!S.farms[pid]) S.farms[pid] = genFarm(pid); return S.farms[pid]; }
+const tileAt = (x, y, f = farm()) => (x < 0 || y < 0 || x >= MW || y >= MH) ? null : f.tiles[y*MW + x];
+function save(){ try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch(e){} }
+function load(){ try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s && s.v === 1) return s; } catch(e){} return null; }
+
+// ============================================================ TIME / SIM
+const day = () => Math.floor(S.time/24) + 1;
+const hourOfDay = () => S.time % 24;
+const season = () => Math.floor((day()-1)/7) % 4;
+const dayInSeason = () => (day()-1) % 7 + 1;
+function growMult(id, pid){ return PLANETS[pid].grow * (CROPS[id].seasons.includes(season()) ? 1.25 : 0.85); }
+function regenRate(){ return has('nitro') ? 1.0 : 0.5; }
+function tickHour(){
+  const hod = Math.round(S.time) % 24;
+  for (const pid in S.farms) simFarm(pid, hod);
+  // galactic market
+  for (const id of CROP_IDS) {
+    const m = S.market[id];
+    m.target = clamp(m.target + (rnd()-0.5)*0.09, 0.6, 1.6);
+    m.m = clamp(m.m + (m.target - m.m)*0.08 + (rnd()-0.5)*0.035, 0.4, 2.2);
+    m.hist.push(m.m); if (m.hist.length > 48) m.hist.shift();
+  }
+  if (hod === 6) dailyEvents();
+}
+function simFarm(pid, hod){
+  const P = PLANETS[pid], f = S.farms[pid];
+  const dry = (season() === 3 ? 1.3 : 1) / P.moistH;
+  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
+    const t = f.tiles[y*MW + x];
+    if (t.spr && (hod === 6 || hod === 16)) {
+      const R = has('sprinkler2') ? 2 : 1; for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) { const n = tileAt(x+dx, y+dy, f); if (n && n.t === 's') n.moist = 1; }
+      if (pid === S.planet) burst((x+.5)*T, (y+.5)*T, 14, '#7ff0ff', 1, 50);
+    }
+    if (t.t !== 's') continue;
+    t.moist = Math.max(0, t.moist - dry);
+    const c = t.crop;
+    if (!c) { t.fert = Math.min(100, t.fert + regenRate()); continue; }
+    if (c.dead) continue;
+    c.tot++;
+    if (c.pest > 0) {
+      c.pest++;
+      if (c.pest >= 30) { c.dead = true; c.pest = 0; if (pid === S.planet) toast(`${CROPS[c.id].n}이(가) 해충 때문에 시들었습니다`, '#ff7a9a'); }
+      else if (rnd() < 0.035) { const d = [[1,0],[-1,0],[0,1],[0,-1]][Math.floor(rnd()*4)]; const n = tileAt(x+d[0], y+d[1], f); if (n && n.crop && !n.crop.dead && !n.crop.pest) n.crop.pest = 1; }
+      continue;
+    }
+    if (t.moist > 0) { c.g += growMult(c.id, pid); c.wet++; }
+    const ripe = c.g >= CROPS[c.id].hours;
+    if (!ripe) {
+      const pc = 0.0035 * P.pest * (season() === 3 ? 1.6 : 1) * (t.fert < 30 ? 1.6 : 1);
+      if (rnd() < pc) { c.pest = 1; if (pid === S.planet) toast('해충 발생! 농약으로 퇴치하세요', '#c6ff5a'); }
+    }
+  }
+}
+function dailyEvents(){
+  // random pest swarm encounter
+  for (const pid in S.farms) {
+    const P = PLANETS[pid];
+    if (rnd() < 0.12 * P.pest) {
+      const crops = S.farms[pid].tiles.filter(t => t.crop && !t.crop.dead && !t.crop.pest && t.crop.g < CROPS[t.crop.id].hours);
+      if (crops.length) {
+        const n = Math.min(crops.length, 2 + Math.floor(rnd()*4));
+        for (let i = 0; i < n; i++) crops.splice(Math.floor(rnd()*crops.length), 1)[0].crop.pest = 1;
+        toast(`⚠ ${P.n}에 외계 해충 떼 출현! (${n}곳)`, '#c6ff5a', 6000);
+      }
+    }
+  }
+  if (rnd() < 0.3) {
+    const pool = CROP_IDS.filter(id => !CROPS[id].req || has(CROPS[id].req));
+    const id = pool[Math.floor(rnd()*pool.length)];
+    S.market[id].target = 1.9;
+    toast(`📈 은하 시장: ${CROPS[id].n} 수요 급증!`, '#ffe066', 6000);
+  }
+  if (dayInSeason() === 1) toast(`${SEASONS[season()].n}이(가) 시작되었습니다`, '#7ff0ff', 5000);
+}
+function advanceHours(h){
+  const end = S.time + h;
+  while (Math.floor(S.time) + 1 <= end) { S.time = Math.floor(S.time) + 1; tickHour(); }
+  S.time = end;
+}
+let busy = false;
+function sleep(passOut){
+  if (busy) return;
+  if (raid && raid.phase === 'active' && !passOut) return toast('외계생명체가 침입 중이라 잘 수 없습니다!', '#ff8a6a');
+  busy = true; closeModal();
+  fade(true, () => {
+    const hod = hourOfDay();
+    const target = hod >= 6 ? (Math.floor(S.time/24)+1)*24 + 6 : Math.floor(S.time/24)*24 + 6;
+    advanceHours(target - S.time);
+    const home = STRUCTS[0];
+    S.player.x = (home.x+1)*T; S.player.y = (home.y+home.h)*T + 20; S.player.dir = 0;
+    save();
+    fade(false, () => { busy = false; });
+    toast(passOut ? '너무 늦게까지 일해 쓰러졌습니다… 아침입니다.' : `${day()}일차 아침입니다. 저장되었습니다.`, '#7ff0ff');
+  });
+}
+function travel(pid){
+  const cost = 40;
+  if (raid) return toast('침입 경보 중에는 행성을 떠날 수 없습니다!', '#ff8a6a');
+  if (S.credits < cost) return toast('연료비가 부족합니다', '#ff7a9a');
+  busy = true; closeModal();
+  fade(true, () => {
+    S.credits -= cost; advanceHours(3);
+    S.planet = pid; if (!S.planets.includes(pid)) S.planets.push(pid);
+    farm(pid);
+    const pad = STRUCTS[4]; S.player.x = (pad.x+1)*T; S.player.y = (pad.y+pad.h)*T + 20; S.player.dir = 0;
+    particles.length = 0; save();
+    fade(false, () => { busy = false; });
+    toast(`${PLANETS[pid].n}에 도착했습니다`, '#7ff0ff');
+  });
+}
+
+// ============================================================ ACTIONS
+function clearCost(){ return Math.round((20 + farm().clears*3) * (has('drone') ? 0.5 : 1)); }
+// minerals dug up when clearing land: boulder -> stone, crystal cluster -> crystal shard
+const MINERALS = {stone:{n:'외계 돌', price:6, icon:['objects',0,0], from:'0,0', amt:[1,3]}, crystal:{n:'수정 조각', price:16, icon:['objects',2,0], from:'2,0', amt:[1,2]}};
+function mineralPrice(id){ return Math.max(1, Math.round(MINERALS[id].price * (has('market') ? 1.12 : 1))); }
+const inFarm = (x, y) => plotOpen(plotAt(x, y));
+function priceOf(id, grade = 0){
+  const inS = CROPS[id].seasons.includes(season());
+  return Math.max(1, Math.round(CROPS[id].price * S.market[id].m * GRADES[grade].mul * (inS ? 0.9 : 1.12) * (has('market') ? 1.12 : 1)));
+}
+function seedPrice(id){ return Math.max(1, Math.round(CROPS[id].seed * (has('seedbank') ? 0.75 : 1))); }
+function gradeQ(t, c, pid){
+  const C = CROPS[c.id], wet = c.tot ? c.wet/c.tot : 1;
+  return t.fert/100*0.45 + wet*0.25 + (C.seasons.includes(season()) ? 0.15 : 0) + (C.spec === pid ? 0.15 : 0) + (has('gene') ? 0.1 : 0);
+}
+function gradeOdds(q){
+  // r = q*0.75 + U(0,0.55)
+  const cdf = th => clamp((th - q*0.75)/0.55, 0, 1);
+  const c = cdf(0.62), b = cdf(0.82) - c, a = cdf(1.0) - cdf(0.82), s = 1 - cdf(1.0);
+  return [c, b, a, s];
+}
+function rollGrade(q){ const r = q*0.75 + rnd()*0.55; return r > 1.0 ? 3 : r > 0.82 ? 2 : r > 0.62 ? 1 : 0; }
+function harvest(t, x, y){
+  const c = t.crop, C = CROPS[c.id];
+  const g = rollGrade(gradeQ(t, c, S.planet));
+  const key = c.id + '_' + g;
+  S.inv[key] = (S.inv[key] || 0) + 1;
+  let dGain = GRADES[g].data;
+  if (!S.firstHarvest[c.id]) { S.firstHarvest[c.id] = 1; dGain += 5; }
+  S.data += dGain; S.harvested++;
+  t.fert = Math.max(0, t.fert - C.drain * (t.last === c.id ? 1.6 : 1));
+  t.last = c.id;
+  if (C.regrow) { c.g = C.hours - C.regrow; c.wet = 0; c.tot = 0; }
+  else t.crop = null;
+  floatText((x+.5)*T, y*T, `${C.n} [${GRADES[g].k}] +${dGain}데이터`, GRADES[g].col);
+  burst((x+.5)*T, (y+.4)*T, g >= 2 ? 26 : 12, GRADES[g].col, 1, 70);
+}
+function act(x, y){
+  const t = tileAt(x, y); if (!t) return;
+  { const pi = plotAt(x, y); if (pi >= 0 && !plotOpen(pi)) { plotSel = pi; return openPanel('plot'); } }
+  const TL = curTool(), tool = TL.id;
+  if (TL.req && !has(TL.req)) return toast(`'${RES[TL.req].n}' 연구가 필요합니다`);
+  playerAnim = 0.28;
+  if (t.st) return interact(t.st);
+  if (tool === 'blast') { const ap = aimPoint(); return playerBlast(ap.x, ap.y); }
+  if (t.crop && !t.crop.dead && !t.crop.pest && t.crop.g >= CROPS[t.crop.id].hours) return harvest(t, x, y);
+  const cx = (x+.5)*T, cy = (y+.5)*T;
+  switch (tool) {
+    case 'hoe':
+      if (t.t === 'g' && !t.spr && !inFarm(x, y)) toast('재배 구역(가로등 아래 테두리 안)에서만 밭을 일굴 수 있어요');
+      else if (t.t === 'g' && !t.spr) { t.t = 's'; t.d = null; burst(cx, cy, 8, '#5a6f96', 0, 40); }
+      else if (t.t === 's' && t.crop && t.crop.dead) { t.crop = null; if (has('compost')) { t.fert = Math.min(100, t.fert + 12); floatText(cx, y*T, '퇴비 지력 +12', '#ffd27a'); } burst(cx, cy, 8, '#7d6a5a', 0, 40); }
+      else if (t.t === 'w') toast('황무지는 개간 드릴(6)로 먼저 개간하세요');
+      break;
+    case 'can':
+      if (t.t !== 's') return;
+      if (S.water <= 0) return toast('물이 없습니다. 급수탱크에서 보충하세요', '#7ff0ff');
+      S.water--; t.moist = 1; burst(cx, cy, 10, '#5fe8ff', 1, 45);
+      if (has('tools')) for (const ddx of [-1, 1]) { const n = tileAt(x+ddx, y); if (n && n.t === 's') { n.moist = 1; burst(cx + ddx*T, cy, 6, '#5fe8ff', 1, 40); } }
+      break;
+    case 'seed':
+      if (t.t !== 's') return t.t === 'g' ? toast('먼저 괭이로 땅을 일구세요') : null;
+      if (t.crop) return;
+      if (!(S.seeds[S.seed] > 0)) return toast(`${CROPS[S.seed].n} 씨앗이 없습니다 (교역 터미널에서 구매)`);
+      S.seeds[S.seed]--; t.crop = {id:S.seed, g:0, wet:0, tot:0, pest:0, dead:false};
+      if (t.last === S.seed) toast('같은 작물 연작: 수확 시 지력이 더 많이 감소합니다', '#ffb070');
+      burst(cx, cy, 6, '#6dffb0', 0, 30);
+      break;
+    case 'pest': {
+      if (!(S.items.pest > 0)) return toast('농약이 없습니다 (교역 터미널에서 구매)');
+      const targets = [];
+      const r = has('eco') ? 1 : 0;
+      for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { const n = tileAt(x+dx, y+dy); if (n && n.crop && n.crop.pest) targets.push(n); }
+      if (!targets.length) return toast('이 곳에는 해충이 없습니다');
+      S.items.pest--;
+      for (const n of targets) { n.crop.pest = 0; if (!has('eco')) n.fert = Math.max(0, n.fert - 4); }
+      burst(cx, cy, 20, '#c6ff5a', 1, 60);
+      floatText(cx, y*T, '해충 퇴치!', '#c6ff5a');
+      break; }
+    case 'fert':
+      if (t.t !== 's') return;
+      if (!(S.items.fert > 0)) return toast('비료가 없습니다 (교역 터미널에서 구매)');
+      S.items.fert--; t.fert = Math.min(100, t.fert + 25);
+      floatText(cx, y*T, '지력 +25', '#ffd27a'); burst(cx, cy, 10, '#c9a36a', 0, 40);
+      break;
+    case 'drill':
+      if (t.t === 'w') {
+        const cost = clearCost();
+        if (S.credits < cost) return toast(`개간 비용 ${cost} 크레딧이 필요합니다`, '#ff7a9a');
+        S.credits -= cost; t.t = 'g'; farm().clears++;
+        floatText(cx, y*T, `개간 -${cost}cr`, '#7ff0ff'); burst(cx, cy, 22, '#b48cff', 1, 70);
+        const key = t.o ? t.o.join(',') : '';
+        for (const mid in MINERALS) { const M = MINERALS[mid]; if (M.from === key) { const n = M.amt[0] + Math.floor(rnd()*(M.amt[1] - M.amt[0] + 1)); S.res[mid] = (S.res[mid] || 0) + n; floatText(cx, y*T - 14, `${M.n} +${n}`, '#e8d6b0'); } }
+        t.o = null;
+      } else if (t.spr) { t.spr = false; S.items.sprinkler++; toast('스프링클러를 회수했습니다'); }
+      else if (t.fence) { t.fence = null; S.items.fence++; toast('울타리를 회수했습니다'); }
+      else if (t.tur) { t.tur = null; S.items.turret++; toast('포탑을 회수했습니다'); }
+      else if (t.crop) { t.crop = null; burst(cx, cy, 8, '#7d6a5a', 0, 40); }
+      break;
+    case 'spr': case 'fence': case 'tur': {
+      const key = tool === 'spr' ? 'sprinkler' : tool === 'fence' ? 'fence' : 'turret';
+      const nm = TL.n;
+      if ((t.t === 'g' || t.t === 's' || t.t === 'p') && !t.crop && !t.spr && !t.fence && !t.tur) {
+        if (tool === 'spr' && !inFarm(x, y)) return toast('스프링클러는 재배 구역에만 설치할 수 있어요');
+        if (!(S.items[key] > 0)) return toast(`${nm}가 없습니다 (교역 터미널에서 구매)`);
+        S.items[key]--; t.d = null;
+        if (tool === 'spr') t.spr = true; else if (tool === 'fence') t.fence = {hp:6}; else t.tur = {cd:0};
+        burst(cx, cy, 10, '#f2c66d', 1, 40);
+      }
+      break; }
+  }
+}
+
+// ============================================================ ALIEN RAIDS
+const aliens = [], shots = [];
+let raid = null, blastCD = 0;
+function raidSize(){ return Math.max(2, Math.round(Math.min(16, 3 + Math.floor(day()/2)) * (has('shield') ? 0.6 : 1))); }
+function scheduleRaid(){ S.nextRaid = S.time + 26 + rnd()*22; }
+function startRaidWarning(){
+  raid = {phase:'warn', at:S.nextRaid, queue:[], spawnT:0, kills:0, lost:0, escaped:0};
+  toast(`⚠ 외계생명체 침입 경보! ${String(Math.floor(S.nextRaid % 24)).padStart(2,'0')}:00 도착 예상`, '#ff8a6a', 6000);
+}
+function beginRaid(){
+  const n = raidSize(), d = day();
+  for (let i = 0; i < n; i++) {
+    const r = rnd();
+    raid.queue.push(d >= 6 && r < 0.18 ? 'brute' : d >= 3 && r < 0.5 ? 'crawler' : 'jelly');
+  }
+  raid.phase = 'active'; raid.spawnT = 0;
+  toast(`외계생명체 ${n}마리가 농장에 침입했습니다! 퇴치기(5)로 막으세요`, '#ff8a6a', 6000);
+}
+function spawnAlien(type){
+  const side = Math.floor(rnd()*3); let x, y;
+  if (side === 0) { x = 1.5*T; y = (FARM.y0 + rnd()*(FARM.y1 - FARM.y0 + 1))*T; }
+  else if (side === 1) { x = (MW - 1.5)*T; y = (FARM.y0 + rnd()*(FARM.y1 - FARM.y0 + 1))*T; }
+  else { x = (FARM.x0 + rnd()*(FARM.x1 - FARM.x0 + 1))*T; y = (MH - 1.2)*T; }
+  const A_ = ALIENS[type];
+  aliens.push({type, x, y, hp:A_.hp, max:A_.hp, state:'move', tgt:null, eatT:0, hurt:0, zap:0, life:0, ph:rnd()*6, vx:0, vy:0});
+  burst(x, y - 10, 14, '#e8a0c8', 1, 50);
+}
+function nearestCrop(a){
+  const f = farm(); let best = null, bd = 1e9;
+  for (let i = 0; i < f.tiles.length; i++) {
+    const t = f.tiles[i]; if (!t.crop || t.crop.dead) continue;
+    if (aliens.some(o => o !== a && o.tgt === i && o.state === 'eat')) continue;
+    const tx = (i % MW + .5)*T, ty = (Math.floor(i/MW) + .62)*T, d = Math.hypot(tx - a.x, ty - a.y);
+    if (d < bd) { bd = d; best = i; }
+  }
+  return best;
+}
+function hurtAlien(a, dmg, dx, dy){
+  a.hp -= dmg; a.hurt = 0.25; a.x += dx*5; a.y += dy*5;
+  floatText(a.x, a.y - 26, '-' + dmg, '#ffd27a');
+  if (a.hp <= 0) {
+    const A_ = ALIENS[a.type];
+    S.data += A_.data; S.credits += A_.cr; if (raid) raid.kills++;
+    burst(a.x, a.y - 10, 26, '#9ce8c8', 1, 80);
+    floatText(a.x, a.y - 34, `+${A_.cr}cr +${A_.data}데이터`, '#9ce8c8');
+    aliens.splice(aliens.indexOf(a), 1);
+  }
+}
+function fireShot(x, y, dx, dy, dmg, col){
+  const l = Math.hypot(dx, dy) || 1;
+  shots.push({x, y, vx:dx/l*260, vy:dy/l*260, life:0.75, dmg, col});
+}
+function playerBlast(tx, ty){
+  if (blastCD > 0) return;
+  blastCD = has('overcharge') ? 0.2 : 0.4;
+  const p = S.player, sx = p.x, sy = p.y - 14;
+  let dx, dy;
+  if (tx !== undefined) { dx = tx - sx; dy = ty - sy; } else { const d = DIRS[p.dir]; dx = d[0]; dy = d[1]; }
+  fireShot(sx, sy, dx, dy, has('blaster2') ? 2 : 1, '#ffb45c');
+  playerAnim = 0.2;
+}
+function updateRaid(dt){
+  blastCD = Math.max(0, blastCD - dt);
+  if (S.nextRaid === undefined) scheduleRaid();
+  const warnH = has('beacon') ? 3 : 1;
+  if (!raid) {
+    if (S.time > S.nextRaid + 0.5) S.nextRaid = S.time + 1.5;      // slept through it: comes soon after waking
+    else if (S.time >= S.nextRaid - warnH && day() >= 2) startRaidWarning();
+  } else if (raid.phase === 'warn' && S.time >= raid.at) beginRaid();
+  if (raid && raid.phase === 'active') {
+    raid.spawnT -= dt;
+    if (raid.queue.length && raid.spawnT <= 0) { spawnAlien(raid.queue.shift()); raid.spawnT = 1.2 + rnd()*1.6; }
+    if (!raid.queue.length && !aliens.length) {
+      const bonus = raid.lost === 0 ? 30 + day()*5 : 0;
+      S.credits += bonus;
+      toast(`${raid.kills ? '침입 격퇴!' : '침입이 끝났습니다.'} 처치 ${raid.kills} · 작물 피해 ${raid.lost}${bonus ? ` · 완벽 방어 보너스 +${bonus}cr` : ''}`, '#9ce8c8', 6000);
+      raid = null; scheduleRaid(); save();
+    }
+  }
+  const slow = has('beacon') ? 0.75 : 1, f = farm();
+  for (const a of aliens.slice()) {
+    const A_ = ALIENS[a.type];
+    a.life += dt; a.hurt = Math.max(0, a.hurt - dt); a.zap = Math.max(0, a.zap - dt);
+    if (a.life > 60 && a.state !== 'leave') a.state = 'leave';
+    let gx, gy;
+    if (a.state === 'leave') {
+      gx = a.x < MW*T/2 ? -20 : MW*T + 20; gy = a.y;
+      if (a.x < -10 || a.x > MW*T + 10) { aliens.splice(aliens.indexOf(a), 1); if (raid) raid.escaped++; continue; }
+    } else {
+      const tt = a.tgt !== null ? f.tiles[a.tgt] : null;
+      if (!tt || !tt.crop || tt.crop.dead) { a.tgt = nearestCrop(a); a.state = 'move'; a.eatT = 0; }
+      if (a.tgt === null) { a.state = 'leave'; continue; }
+      gx = (a.tgt % MW + .5)*T; gy = (Math.floor(a.tgt/MW) + .62)*T;
+    }
+    const dx = gx - a.x, dy = gy - a.y, dist = Math.hypot(dx, dy);
+    if (a.state !== 'leave' && dist < 5) {
+      a.state = 'eat'; a.eatT += dt;
+      if (rnd() < dt*6) burst(a.x, a.y - 6, 2, '#9fd86a', 0, 30);
+      if (a.eatT >= A_.eat) {
+        const t = f.tiles[a.tgt];
+        t.crop = null; if (A_.trample) t.fert = Math.max(0, t.fert - 10);
+        if (raid) raid.lost++;
+        floatText(gx, gy - 20, '작물을 먹어치웠다!', '#ff8a6a');
+        a.tgt = null; a.state = 'move'; a.eatT = 0; a.ate = (a.ate || 0) + 1;
+        if (a.ate >= A_.full) { a.state = 'leave'; floatText(a.x, a.y - 30, '배부르다~', '#e8a0c8'); }
+      }
+      continue;
+    }
+    if (a.hurt > 0.12) continue;
+    const sp = A_.spd*slow*dt, nx = a.x + dx/dist*sp, ny = a.y + dy/dist*sp;
+    const ft = tileAt(Math.floor(nx/T), Math.floor((ny - 2)/T));
+    if (ft && (ft.fence || ft.tur)) {
+      const obj = ft.fence || ft.tur;
+      obj.hp = (obj.hp === undefined ? 10 : obj.hp) - A_.dps*dt;
+      if (ft.fence && a.zap <= 0) { a.zap = 0.9; burst(a.x, a.y - 10, 8, '#f2c66d', 1, 60); hurtAlien(a, 1, -dx/dist, -dy/dist); }
+      if (obj.hp <= 0) { if (ft.fence) ft.fence = null; else ft.tur = null; burst(nx, ny, 16, '#c9b38a', 0, 50); toast('설치물이 파괴되었습니다', '#ff8a6a'); }
+      continue;
+    }
+    a.x = nx; a.y = ny;
+  }
+  // turrets
+  for (let i = 0; i < f.tiles.length; i++) {
+    const t = f.tiles[i]; if (!t.tur) continue;
+    t.tur.cd = Math.max(0, (t.tur.cd || 0) - dt);
+    if (t.tur.cd > 0 || !aliens.length) continue;
+    const tx = (i % MW + .5)*T, ty = (Math.floor(i/MW) + .3)*T, range = has('turret2') ? 150 : 110;
+    let best = null, bd = range;
+    for (const a of aliens) { const d = Math.hypot(a.x - tx, a.y - 12 - ty); if (d < bd) { bd = d; best = a; } }
+    if (best) { t.tur.cd = has('turret2') ? 0.55 : 1.1; fireShot(tx, ty, best.x - tx, best.y - 12 - ty, has('turret2') ? 2 : 1, '#8fe0c0'); }
+  }
+  // shots
+  for (let i = shots.length - 1; i >= 0; i--) {
+    const s = shots[i]; s.life -= dt; s.x += s.vx*dt; s.y += s.vy*dt;
+    let hit = false;
+    for (const a of aliens) if (Math.hypot(a.x - s.x, a.y - 12 - s.y) < 13) { const l = Math.hypot(s.vx, s.vy); hurtAlien(a, s.dmg, s.vx/l, s.vy/l); hit = true; break; }
+    if (!hit) { const t = tileAt(Math.floor(s.x/T), Math.floor(s.y/T)); if (!t || t.t === 'x' || t.t === 'b') hit = true; }
+    if (hit || s.life <= 0) { if (hit) burst(s.x, s.y, 6, s.col, 1, 40); shots.splice(i, 1); }
+  }
+}
+function interact(id){
+  if (id === 'tank') {
+    const max = has('bigcan') ? 40 : 15;
+    S.water = max; toast(`물을 가득 채웠습니다 (${max}/${max})`, '#7ff0ff');
+    const st = STRUCTS[3]; burst((st.x+.5)*T, (st.y+.5)*T, 16, '#5fe8ff', 1, 50);
+  }
+  else if (id === 'home') openPanel('home');
+  else if (id === 'shop') openPanel('shop');
+  else if (id === 'lab') openPanel('lab');
+  else if (id === 'pad') openPanel('pad');
+}
+
+// ============================================================ PARTICLES / FLOAT TEXT
+const particles = [];
+function burst(x, y, n, col, glow, spd){
+  for (let i = 0; i < n; i++) {
+    const a = rnd()*Math.PI*2, s = spd*(0.3 + rnd()*0.7);
+    particles.push({x, y, vx:Math.cos(a)*s, vy:Math.sin(a)*s - spd*0.4, life:0.5 + rnd()*0.5, col, glow, g:120});
+  }
+}
+const floats = [];
+function floatText(x, y, txt, col){
+  const el = document.createElement('div'); el.className = 'ft'; el.textContent = txt; el.style.color = col;
+  $('float').appendChild(el); floats.push({x, y, el, life:1.6});
+}
+
+// ============================================================ INPUT
+const keys = {};
+let mouse = {x:0, y:0, moved:0, tile:null};
+addEventListener('keydown', e => {
+  if (e.repeat && !/Arrow|[wasd]/i.test(e.key)) return;
+  const k = e.key.toLowerCase();
+  keys[k] = true;
+  if (!started) return;
+  if (k === 'escape') { if (modalOpen) closeModal(); return; }
+  if (modalOpen) { if (k === 'h' || ((k === 'i' || k === 'tab') && panelKind === 'inv')) { e.preventDefault(); closeModal(); } return; }
+  if (k === 'e' || k === ' ') { e.preventDefault(); const tt = targetTile(); if (!busy) act(tt.x, tt.y); }
+  else if (k >= '1' && k <= '9') selectTool(+k - 1);
+  else if (k === '0') selectTool(9);
+  else if (k === 'q') cycleSeed();
+  else if (k === 'f') { overlay = !overlay; toast(overlay ? '지력 오버레이 켜짐' : '지력 오버레이 꺼짐'); }
+  else if (k === 'h') openPanel('help');
+  else if (k === 'i' || k === 'tab') { e.preventDefault(); openPanel('inv'); }
+  if (k.startsWith('arrow') || k === ' ') e.preventDefault();
+});
+addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
+function selectTool(i){ S.tool = i; renderHotbar(); }
+function cycleSeed(){
+  const pool = CROP_IDS.filter(id => !CROPS[id].req || has(CROPS[id].req));
+  const i = pool.indexOf(S.seed); S.seed = pool[(i+1) % pool.length];
+  const si = S.hotbar.indexOf('seed'); if (si >= 0) S.tool = si; renderHotbar(); toast(`씨앗: ${CROPS[S.seed].n} (${S.seeds[S.seed]||0}개)`);
+}
+let overlay = false, started = false, modalOpen = false;
+
+// ============================================================ PLAYER
+let playerAnim = 0, walkT = 0, moving = false;
+const DIRS = [[0,1],[0,-1],[-1,0],[1,0]]; // down up left right (sheet rows)
+// fence rails around unlocked plots (world-px rects) with a 2-tile gate on the top side
+function fenceRects(){
+  const f = farm(); if (f._fr && f._frKey === f.plots.join()) return f._fr;
+  const R = [];
+  PLOTS.forEach((p, i) => {
+    if (!f.plots[i]) return;
+    const L = p.x*T, Tp = p.y*T, Rr = (p.x + PLOT_N)*T, B = (p.y + PLOT_N)*T;
+    R.push([L - 2, Tp - 3, GATE[0]*T + 2, 5]);                         // top-left of gate
+    R.push([L + (GATE[1]+1)*T, Tp - 3, (PLOT_N - GATE[1] - 1)*T + 2, 5]); // top-right of gate
+    R.push([L - 2, B - 3, Rr - L + 4, 5]);                             // bottom
+    R.push([L - 3, Tp - 3, 5, B - Tp + 3]); R.push([Rr - 2, Tp - 3, 5, B - Tp + 3]);
+  });
+  Object.defineProperty(f, '_fr', {value:R, writable:true, configurable:true, enumerable:false});
+  Object.defineProperty(f, '_frKey', {value:f.plots.join(), writable:true, configurable:true, enumerable:false});
+  return R;
+}
+function hitFence(x, y, hw, hh){
+  for (const r of fenceRects()) if (x + hw > r[0] && x - hw < r[0] + r[2] && y > r[1] && y - hh < r[1] + r[3]) return true;
+  return false;
+}
+function solid(tx, ty){
+  const t = tileAt(tx, ty); if (!t) return true;
+  return t.t === 'b' || (t.t === 'w' && !!t.o) || t.t === 'x' || !!t.spr || !!t.fence || !!t.tur;
+}
+function blockedAt(x, y){
+  const hw = 6, hh = 4;
+  if (hitFence(x, y, hw, hh)) return true;
+  return solid(Math.floor((x-hw)/T), Math.floor((y-hh)/T)) || solid(Math.floor((x+hw)/T), Math.floor((y-hh)/T)) ||
+         solid(Math.floor((x-hw)/T), Math.floor(y/T)) || solid(Math.floor((x+hw)/T), Math.floor(y/T));
+}
+function updatePlayer(dt){
+  const p = S.player;
+  let dx = 0, dy = 0;
+  if (!modalOpen && !busy) {
+    if (keys['a'] || keys['arrowleft']) dx -= 1;
+    if (keys['d'] || keys['arrowright']) dx += 1;
+    if (keys['w'] || keys['arrowup']) dy -= 1;
+    if (keys['s'] || keys['arrowdown']) dy += 1;
+  }
+  moving = dx || dy;
+  if (moving) {
+    if (dx && dy) { dx *= 0.7071; dy *= 0.7071; }
+    if (Math.abs(dx) > Math.abs(dy)) p.dir = dx < 0 ? 2 : 3; else if (dy) p.dir = dy < 0 ? 1 : 0;
+    const sp = 82*dt*(has('boots') ? 1.35 : 1);
+    const stuck = blockedAt(p.x, p.y);
+    if (stuck || !blockedAt(p.x + dx*sp, p.y)) p.x += dx*sp;
+    if (stuck || !blockedAt(p.x, p.y + dy*sp)) p.y += dy*sp;
+    walkT += dt; mouse.moved = 0;
+  }
+  playerAnim = Math.max(0, playerAnim - dt);
+}
+function aimPoint(){
+  const p = S.player;
+  if (mouse.over) return {x:mouse.x/SCALE + camX, y:mouse.y/SCALE + camY};   // free aim: always follows the cursor
+  const d = DIRS[p.dir]; return {x:p.x + d[0]*56, y:p.y - 14 + d[1]*56};
+}
+function targetTile(){
+  const p = S.player, tx = Math.floor(p.x/T), ty = Math.floor((p.y-4)/T);
+  if (mouse.tile && mouse.moved > 0) {
+    const m = mouse.tile;
+    if (Math.abs(m.x - tx) <= 1 && Math.abs(m.y - ty) <= 1 && !(m.x === tx && m.y === ty && !tileAt(m.x,m.y)?.crop)) return m;
+  }
+  const d = DIRS[p.dir];
+  return {x:tx + d[0], y:ty + d[1]};
+}
+
+// ============================================================ RENDER (world → albedo + emissive canvases)
+let W = 640, H = 360, SCALE = 2;
+const AC = document.createElement('canvas'), EC = document.createElement('canvas');
+let X = AC.getContext('2d'), E = EC.getContext('2d');
+let camX = 0, camY = 0;
+function resize(){
+  SCALE = Math.max(1, Math.round(innerHeight/340));
+  W = Math.ceil(innerWidth/SCALE); H = Math.ceil(innerHeight/SCALE);
+  AC.width = EC.width = W; AC.height = EC.height = H;
+  X.imageSmoothingEnabled = false; E.imageSmoothingEnabled = false;
+  const c = $('gl'); c.width = W; c.height = H; c.style.width = W*SCALE + 'px'; c.style.height = H*SCALE + 'px';
+  if (GLR) GLR.resize();
+}
+function spr(ref, dx, dy, size, noEmi){
+  const at = A[ref[0]], s = at.cell, d = size || s;
+  X.drawImage(at.alb, ref[1]*s, ref[2]*s, s, s, dx, dy, d, d);
+  if (!noEmi) E.drawImage(at.emi, ref[1]*s, ref[2]*s, s, s, dx, dy, d, d);
+}
+function shadow(cx, by, w){ const s = w || 26; X.drawImage(A.shadow, 0, 0, 26, 8, Math.round(cx - s/2), Math.round(by - 5), s, 8); }
+function cropStage(c){ const r = c.g / CROPS[c.id].hours; return r >= 1 ? 3 : r >= 0.6 ? 2 : r >= 0.25 ? 1 : 0; }
+let worldTime = 0, flash = 0;
+const weather = [];
+function drawWorld(){
+  const P = PLANETS[S.planet], f = farm();
+  const p = S.player;
+  camX = Math.round(clamp(p.x - W/2, 0, Math.max(0, MW*T - W)));
+  camY = Math.round(clamp(p.y - 16 - H/2, 0, Math.max(0, MH*T - H)));
+  if (MW*T < W) camX = Math.round((MW*T - W)/2);
+  if (MH*T < H) camY = Math.round((MH*T - H)/2);
+  X.setTransform(1,0,0,1,0,0); E.setTransform(1,0,0,1,0,0);
+  X.fillStyle = '#070b1c'; X.fillRect(0, 0, W, H);
+  E.fillStyle = '#000'; E.fillRect(0, 0, W, H);
+  X.setTransform(1,0,0,1,-camX,-camY); E.setTransform(1,0,0,1,-camX,-camY);
+  const x0 = Math.max(0, Math.floor(camX/T)), y0 = Math.max(0, Math.floor(camY/T));
+  const x1 = Math.min(MW-1, Math.floor((camX+W)/T)), y1 = Math.min(MH-1, Math.floor((camY+H)/T));
+  const G = A[P.ground].alb, PA = A.ground_path.alb;
+  // ground pass
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+    const t = f.tiles[y*MW+x], dx = x*T, dy = y*T;
+    const tex = t.t === 'p' ? PA : G;
+    X.drawImage(tex, (x%4)*T, (y%4)*T, T, T, dx, dy, T, T);
+    if (t.t === 's') {
+      if (t.moist > 0) {
+        // wet: dark soaked soil, cool sheen, twinkling water glints
+        X.drawImage(A.soil_wet.alb, dx, dy);
+        X.fillStyle = `rgba(30,55,110,${0.16 + 0.22*t.moist})`; X.fillRect(dx, dy, T, T);
+        X.fillStyle = 'rgba(140,200,255,0.55)'; X.fillRect(dx, dy, T, 1); X.fillRect(dx, dy + T - 1, T, 1);
+        const gl = Math.ceil(t.moist*4), hs = (x*7 + y*13);
+        for (let k = 0; k < gl; k++) {
+          const gx = dx + 3 + ((hs*(k+3)*5) % 26), gy = dy + 3 + ((hs*(k+5)*11) % 26);
+          const on = Math.sin(worldTime*3 + k*1.7 + hs) > -0.2;
+          X.fillStyle = on ? '#d8f4ff' : '#7fb8e8'; X.fillRect(gx, gy, 2, 1); X.fillRect(gx + 1, gy - 1, 1, 1);
+          if (on) { E.fillStyle = 'rgba(90,150,200,0.6)'; E.fillRect(gx, gy, 2, 1); }
+        }
+      } else {
+        X.drawImage(A.soil_dry.alb, dx, dy);
+        X.fillStyle = 'rgba(255,225,170,0.16)'; X.fillRect(dx, dy, T, T);   // dusty, pale = dry
+      }
+    }
+    if (t.t === 'w' && !t.o) {
+      // rough uncleared ground: darker with scattered pebbles
+      X.fillStyle = 'rgba(40,28,36,0.22)'; X.fillRect(dx, dy, T, T);
+      const hs = (x*31 + y*17);
+      for (let k = 0; k < 5; k++) { const px = dx + 2 + ((hs*(k+2)*7) % 27), py = dy + 2 + ((hs*(k+4)*13) % 27); X.fillStyle = k % 2 ? '#6a5a5e' : '#9a8a80'; X.fillRect(px, py, 2 + (k % 2), 2); }
+    }
+    if (t.d) spr([objVar(x, y), t.d[0], t.d[1]], dx, dy);
+  }
+  if (overlay) {
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      const t = f.tiles[y*MW+x]; if (t.t !== 's' && t.t !== 'g') continue;
+      const v = t.fert/100;
+      const col = `rgba(${Math.round(lerp(255,60,v))},${Math.round(lerp(70,230,v))},${Math.round(lerp(90,255,v))},`;
+      X.fillStyle = col + '0.38)'; X.fillRect(x*T+1, y*T+1, T-2, T-2);
+      E.fillStyle = col + '0.18)'; E.fillRect(x*T+1, y*T+1, T-2, T-2);
+    }
+  }
+  // locked plots: dimmed
+  PLOTS.forEach((p, i) => { if (!f.plots[i]) { X.fillStyle = 'rgba(30,18,30,0.28)'; X.fillRect(p.x*T, p.y*T, PLOT_N*T, PLOT_N*T); } });
+  // sortable entities
+  const ents = [];
+  for (let y = y0; y <= Math.min(MH-1, y1+2); y++) for (let x = x0; x <= x1; x++) {
+    const t = f.tiles[y*MW+x];
+    if (t.o) ents.push({y:(y+1)*T - 1, d:() => { shadow((x+.5)*T, (y+1)*T - 2, 28); spr([objVar(x, y), t.o[0], t.o[1]], x*T, y*T); }});
+    if (t.spr) ents.push({y:(y+1)*T - 2, d:() => { shadow((x+.5)*T, (y+1)*T - 3, 18); spr(['objects',0,1], x*T, y*T); }});
+    if (t.fence) ents.push({y:(y+1)*T - 2, d:() => { shadow((x+.5)*T, (y+1)*T - 3, 14); spr(['alien_items',0,3], x*T, y*T - 2); }});
+    if (t.tur) ents.push({y:(y+1)*T - 2, d:() => { shadow((x+.5)*T, (y+1)*T - 3, 22); spr(['alien_items',1,3], x*T, y*T - 2); }});
+    if (t.st === 'lamp') ents.push({y:(y+1)*T - 2, d:() => { shadow((x+.5)*T, (y+1)*T - 3, 16); spr(['objects',0,2], x*T, y*T - 6); }});
+    if (t.crop) ents.push({y:(y+1)*T - 3, d:() => drawCrop(t, x, y)});
+  }
+  for (const st of STRUCTS) {
+    if (st.x*T > camX + W || (st.x+st.w)*T < camX || st.y*T > camY + H + 64 || (st.y+st.h)*T < camY) continue;
+    ents.push({y:(st.y+st.h)*T - 1, d:() => {
+      if (st.w === 2) { shadow((st.x+1)*T, (st.y+2)*T - 2, 60); spr(st.spr, st.x*T, (st.y+2)*T - 64); }
+      else { shadow((st.x+.5)*T, (st.y+1)*T - 2, 26); spr(st.spr, st.x*T, st.y*T); }
+    }});
+  }
+  // plot fences (open plots) and lock signs (locked plots)
+  PLOTS.forEach((pl, i) => {
+    const L = pl.x*T, Tp = pl.y*T, Rr = (pl.x + PLOT_N)*T, B = (pl.y + PLOT_N)*T;
+    if (!f.plots[i]) {
+      const sx = L + 3*T - 16, sy = Tp + 3*T - 16;
+      ents.push({y:sy + 30, d:() => { shadow(sx + 16, sy + 30, 18); X.drawImage(A.plot_sign.alb, sx, sy); E.fillStyle = 'rgba(200,130,40,0.5)'; E.fillRect(sx + 13, sy + 12, 6, 6); }});
+      return;
+    }
+    const post = (px, py) => ents.push({y:py, d:() => X.drawImage(A.fence_post.alb, px - 4, py - 15)});
+    for (let k = 0; k < PLOT_N; k++) {
+      if (!GATE.includes(k)) ents.push({y:Tp - 1, d:() => X.drawImage(A.fence_rail_h.alb, L + k*T, Tp - 11)});
+      ents.push({y:B, d:() => X.drawImage(A.fence_rail_h.alb, L + k*T, B - 11)});
+      ents.push({y:Tp + (k+1)*T, d:() => { X.drawImage(A.fence_rail_v.alb, L - 3, Tp + k*T - 4); X.drawImage(A.fence_rail_v.alb, Rr - 2, Tp + k*T - 4); }});
+    }
+    for (let k = 0; k <= PLOT_N; k++) { post(L + k*T, Tp + 1); post(L + k*T, B + 1); }
+    for (let k = 1; k < PLOT_N; k++) { post(L, Tp + k*T + 1); post(Rr, Tp + k*T + 1); }
+  });
+  ents.push({y:p.y, d:drawPlayer});
+  for (const a of aliens) ents.push({y:a.y, d:() => drawAlien(a)});
+  ents.sort((a, b) => a.y - b.y);
+  for (const e of ents) e.d();
+  // aim reticle while holding the blaster
+  const aiming = started && !modalOpen && curTool().id === 'blast';
+  if (aiming) {
+    const ap = aimPoint(), ax = Math.round(ap.x), ay = Math.round(ap.y);
+    const sp = blastCD > 0 ? 6 : 4;
+    for (const C of [X, E]) {
+      C.fillStyle = C === X ? '#ffd08a' : '#e08a3a';
+      C.fillRect(ax - sp - 5, ay - 1, 5, 2); C.fillRect(ax + sp + 1, ay - 1, 5, 2);
+      C.fillRect(ax - 1, ay - sp - 5, 2, 5); C.fillRect(ax - 1, ay + sp + 1, 2, 5);
+      C.fillRect(ax - 1, ay - 1, 2, 2);
+    }
+    // dotted aim line
+    const p = S.player, sx = p.x, sy = p.y - 14, dl = Math.hypot(ax - sx, ay - sy);
+    for (let k = 10; k < Math.min(dl - 8, 160); k += 7) { X.fillStyle = 'rgba(255,208,138,0.45)'; X.fillRect(Math.round(sx + (ax - sx)*k/dl), Math.round(sy + (ay - sy)*k/dl), 1, 1); }
+  }
+  // target cursor
+  if (started && !modalOpen && !aiming) {
+    const tt = targetTile(), cx = tt.x*T, cy = tt.y*T;
+    const pulse = (Math.sin(worldTime*6) > 0) ? 1 : 0;
+    for (const C of [X, E]) {
+      C.fillStyle = C === X ? '#bff6ff' : '#3fb8e0';
+      const o = pulse, L = 6;
+      C.fillRect(cx - o, cy - o, L, 2); C.fillRect(cx - o, cy - o, 2, L);
+      C.fillRect(cx + T - L + o, cy - o, L, 2); C.fillRect(cx + T - 2 + o, cy - o, 2, L);
+      C.fillRect(cx - o, cy + T - 2 + o, L, 2); C.fillRect(cx - o, cy + T - L + o, 2, L);
+      C.fillRect(cx + T - L + o, cy + T - 2 + o, L, 2); C.fillRect(cx + T - 2 + o, cy + T - L + o, 2, L);
+    }
+  }
+  // plasma shots
+  for (const s of shots) for (const C of [X, E]) { C.fillStyle = s.col; C.fillRect(Math.round(s.x) - 2, Math.round(s.y) - 2, 4, 4); C.fillRect(Math.round(s.x - s.vx*0.02) - 1, Math.round(s.y - s.vy*0.02) - 1, 2, 2); }
+  // particles
+  for (const q of particles) {
+    X.fillStyle = q.col; X.fillRect(Math.round(q.x), Math.round(q.y), 2, 2);
+    if (q.glow) { E.fillStyle = q.col; E.fillRect(Math.round(q.x), Math.round(q.y), 2, 2); }
+  }
+  // weather (screen space)
+  X.setTransform(1,0,0,1,0,0); E.setTransform(1,0,0,1,0,0);
+  for (const w of weather) {
+    const x = Math.round(w.x), y = Math.round(w.y);
+    X.fillStyle = w.col; X.fillRect(x, y, w.s, w.s);
+    if (w.glow) { E.fillStyle = w.col; E.fillRect(x, y, w.s, w.s); }
+  }
+}
+function drawCrop(t, x, y){
+  const c = t.crop, C = CROPS[c.id], dx = x*T, dy = y*T;
+  const dyC = dy - 9; // sprite base sits at the middle of the plot
+  if (c.dead) { shadow(dx + 16, dy + 22, 14); spr(['objects',2,1], dx, dyC); return; }
+  const st = cropStage(c);
+  let bob = 0;
+  if (st === 3) { bob = Math.round(Math.sin(worldTime*2 + x*1.7 + y) * 0.6); if (rnd() < 0.01) particles.push({x:dx + 6 + rnd()*20, y:dy + 6 + rnd()*14, vx:0, vy:-8, life:0.8, col:'#e9fbff', glow:1, g:0}); }
+  shadow(dx + 16, dy + 22, 10 + st*4);
+  spr([C.sheet, st, C.row], dx, dyC + bob);
+  if (c.pest) {
+    const j = Math.round(Math.sin(worldTime*14 + x)) ;
+    spr(['objects',1,1], dx + 15 + j, dyC + 4, 16);
+  }
+}
+function drawAlien(a){
+  const A_ = ALIENS[a.type];
+  const col = a.hurt > 0 ? 3 : a.state === 'eat' ? 2 : (Math.floor(a.life*6 + a.ph) % 2);
+  const hop = a.state === 'eat' ? Math.round(Math.sin(a.life*18)) : 0;
+  shadow(a.x, a.y, a.type === 'brute' ? 24 : 16);
+  spr(['aliens', col, A_.row], Math.round(a.x) - 16, Math.round(a.y) - 30 + hop);
+  if (a.hp < a.max) {
+    const w = 16, bx = Math.round(a.x) - 8, by = Math.round(a.y) - 34;
+    X.fillStyle = '#2a1420'; X.fillRect(bx, by, w, 3);
+    for (const C of [X, E]) { C.fillStyle = '#e8707a'; C.fillRect(bx, by, Math.round(w*a.hp/a.max), 2); }
+  }
+}
+function drawPlayer(){
+  const p = S.player;
+  let col = 0;
+  if (playerAnim > 0) col = 3;
+  else if (moving) col = (Math.floor(walkT*7) % 2) + 1;
+  const bob = (moving && col !== 0) ? -1 : 0;
+  shadow(p.x, p.y, 18);
+  spr(['character', col, p.dir], Math.round(p.x) - 16, Math.round(p.y) - 31 + bob);
+}
+
+// ============================================================ LIGHTING
+function ambient(){
+  const h = hourOfDay();
+  const K = [[0,[.26,.22,.36]],[4.5,[.27,.23,.38]],[6,[.72,.52,.56]],[7.5,[1.0,.86,.74]],[9,[1.04,1.0,.92]],[16,[1.04,1.0,.92]],[17.6,[1.06,.82,.62]],[19,[.82,.5,.52]],[20.5,[.4,.3,.46]],[21.5,[.26,.22,.36]],[24,[.26,.22,.36]]];
+  let i = 0; while (i < K.length - 2 && h >= K[i+1][0]) i++;
+  const a = K[i], b = K[i+1], t = clamp((h - a[0])/(b[0] - a[0]), 0, 1);
+  const tint = PLANETS[S.planet].tint;
+  return [0,1,2].map(k => lerp(a[1][k], b[1][k], t) * tint[k] + flash);
+}
+function collectLights(amb){
+  const L = [];
+  const lum = amb[0]*.3 + amb[1]*.59 + amb[2]*.11;
+  const night = clamp((0.8 - lum)/0.5, 0, 1);
+  const add = (wx, wy, r, inten, col) => {
+    const sx = wx - camX, sy = wy - camY;
+    if (sx < -r || sy < -r || sx > W + r || sy > H + r) return;
+    L.push([sx, H - sy, r, inten, col]);
+  };
+  if (night > 0.02) {
+    const p = S.player;
+    add(p.x, p.y - 14, 96, 0.95*night, [1.0,0.86,0.66]);
+    for (const [x,y] of LAMPS) add((x+.5)*T, y*T - 2, 130, 1.0*night, [1.0,0.72,0.42]);
+    const sh = STRUCTS[2]; add((sh.x+.8)*T, (sh.y+1.4)*T, 70, 0.7*night, [0.3,0.9,1.0]);
+    const hm = STRUCTS[0]; add((hm.x+.6)*T, (hm.y+1.6)*T, 70, 0.8*night, [1.0,0.78,0.5]);
+    const lb = STRUCTS[1]; add((lb.x+1)*T, (lb.y+1.5)*T, 60, 0.6*night, [0.85,0.62,1.0]);
+  }
+  const tk = STRUCTS[3]; add((tk.x+.5)*T, (tk.y+.5)*T, 48, 0.25 + 0.4*night, [0.3,0.85,1.0]);
+  return L.slice(0, 24);
+}
+
+// ============================================================ WEBGL POST PROCESS
+let GLR = null;
+function initGL(){
+  const canvas = $('gl');
+  const gl = canvas.getContext('webgl', {antialias:false, premultipliedAlpha:false, alpha:false});
+  if (!gl) return null;
+  const VS = 'attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
+  const BLUR = `precision mediump float;varying vec2 v;uniform sampler2D t;uniform vec2 d;
+    void main(){vec3 c=texture2D(t,v).rgb*.227;
+    c+=(texture2D(t,v+d*1.384).rgb+texture2D(t,v-d*1.384).rgb)*.316;
+    c+=(texture2D(t,v+d*3.23).rgb+texture2D(t,v-d*3.23).rgb)*.07;
+    gl_FragColor=vec4(c,1.);}`;
+  const FINAL = `precision highp float;varying vec2 v;
+    uniform sampler2D uA,uE,uB,uS;uniform vec2 uR;uniform vec3 uAmb;uniform int uN;
+    uniform vec4 uL[24];uniform vec3 uC[24];uniform float uFlash,uTime,uAlert;
+    float b2(vec2 a){a=floor(a);return fract(dot(a,vec2(.5,a.y*.75)));}
+    float bayer(vec2 a){return b2(.5*a)*.25+b2(a);}
+    float lum(vec3 c){return dot(c,vec3(.299,.587,.114));}
+    void main(){
+      vec2 px=floor(v*uR);vec2 uv=(px+.5)/uR;vec2 o=1./uR;
+      vec3 a=texture2D(uA,uv).rgb;
+      float hl=lum(texture2D(uA,uv-vec2(o.x,0.)).rgb),hr=lum(texture2D(uA,uv+vec2(o.x,0.)).rgb);
+      float hu=lum(texture2D(uA,uv+vec2(0.,o.y)).rgb),hd=lum(texture2D(uA,uv-vec2(0.,o.y)).rgb);
+      vec3 n=normalize(vec3((hl-hr)*2.4,(hd-hu)*2.4,1.));
+      vec3 sun=normalize(vec3(-.45,.55,.75));
+      float sd=max(dot(n,sun),0.);vec3 light=uAmb*(.74+.36*sd)+uAmb*vec3(.06,.03,-.04)*sd;
+      for(int i=0;i<24;i++){if(i>=uN)break;
+        vec2 d=uL[i].xy-px;float dist=length(d);
+        float att=clamp(1.-dist/uL[i].z,0.,1.);att*=att;
+        vec3 L=normalize(vec3(d,22.));float df=max(dot(n,L),0.);
+        light+=uC[i]*att*(.3+.9*df)*uL[i].w;}
+      vec3 spill=texture2D(uS,uv).rgb;
+      light+=spill*2.2;
+      float bd=bayer(px);
+      light=floor(light*7.+bd)/7.;
+      vec3 col=a*light;
+      vec3 e=texture2D(uE,uv).rgb;vec3 bl=texture2D(uB,uv).rgb;
+      col+=e*.8+bl*1.25;
+      col+=uFlash*vec3(.55,.5,.95)*a;
+      float l=lum(col);
+      col*=mix(vec3(.94,.9,1.06),vec3(1.05,1.,.92),smoothstep(.15,.75,l));/* split tone: plum shadows, warm highlights */
+      l=lum(col);vec3 ch=col-l;float cl=length(ch)+1e-4;ch*=mix(1.,clamp(.2/cl,.55,1.7),.5);col=max(l+ch,0.);/* unify saturation */
+      vec2 qa=v-.5;col=mix(col,col*vec3(1.35,.55,.5),uAlert*(.25+.75*smoothstep(.15,.5,length(qa))));
+      vec2 q=v-.5;col*=1.-dot(q,q)*.6;
+      col=floor(col*28.+bd*.95)/28.;
+      gl_FragColor=vec4(col,1.);}`;
+  function sh(type, src){ const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { console.error(gl.getShaderInfoLog(s)); return null; } return s; }
+  function prog(fs){ const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs)); gl.bindAttribLocation(p, 0, 'p'); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { console.error(gl.getProgramInfoLog(p)); return null; } return p; }
+  const pBlur = prog(BLUR), pFinal = prog(FINAL);
+  if (!pBlur || !pFinal) return null;
+  const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  function tex(filter){ const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; }
+  const tA = tex(gl.NEAREST), tE = tex(gl.LINEAR);
+  let fb = [];
+  function mkFB(w, h){ const t = tex(gl.LINEAR); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); return {t, f, w, h}; }
+  function resizeGL(){
+    for (const b of fb) { gl.deleteTexture(b.t); gl.deleteFramebuffer(b.f); }
+    const hw = Math.max(1, W>>1), hh = Math.max(1, H>>1), qw = Math.max(1, W>>2), qh = Math.max(1, H>>2);
+    fb = [mkFB(hw, hh), mkFB(hw, hh), mkFB(qw, qh), mkFB(qw, qh)];
+  }
+  resizeGL();
+  const U = n => gl.getUniformLocation(pFinal, n);
+  const uf = {A:U('uA'), E:U('uE'), B:U('uB'), S:U('uS'), R:U('uR'), Amb:U('uAmb'), N:U('uN'), L:U('uL'), C:U('uC'), Flash:U('uFlash'), Time:U('uTime'), Alert:U('uAlert')};
+  const ub = {t:gl.getUniformLocation(pBlur, 't'), d:gl.getUniformLocation(pBlur, 'd')};
+  const LA = new Float32Array(96), LC = new Float32Array(72);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+  function blur(src, dst, dx, dy){
+    gl.bindFramebuffer(gl.FRAMEBUFFER, dst.f); gl.viewport(0, 0, dst.w, dst.h);
+    gl.useProgram(pBlur); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, src.t || src);
+    gl.uniform1i(ub.t, 0); gl.uniform2f(ub.d, dx, dy); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
+  function render(amb, lights){
+    gl.bindTexture(gl.TEXTURE_2D, tA); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, AC);
+    gl.bindTexture(gl.TEXTURE_2D, tE); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, EC);
+    // bloom (half res) and wide light spill (quarter res)
+    blur(tE, fb[0], 1.5/W, 0); blur(fb[0], fb[1], 0, 1.5/H);
+    blur(fb[1], fb[2], 4/W, 0); blur(fb[2], fb[3], 0, 4/H);
+    blur(fb[3], fb[2], 9/W, 0); blur(fb[2], fb[3], 0, 9/H);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H);
+    gl.useProgram(pFinal);
+    const bind = (u, t, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(u, i); };
+    bind(uf.A, tA, 0); bind(uf.E, tE, 1); bind(uf.B, fb[1].t, 2); bind(uf.S, fb[3].t, 3);
+    gl.uniform2f(uf.R, W, H); gl.uniform3f(uf.Amb, amb[0], amb[1], amb[2]);
+    LA.fill(0); LC.fill(0);
+    lights.forEach((l, i) => { LA[i*4] = l[0]; LA[i*4+1] = l[1]; LA[i*4+2] = l[2]; LA[i*4+3] = l[3]; LC[i*3] = l[4][0]; LC[i*3+1] = l[4][1]; LC[i*3+2] = l[4][2]; });
+    gl.uniform1i(uf.N, lights.length); gl.uniform4fv(uf.L, LA); gl.uniform3fv(uf.C, LC);
+    gl.uniform1f(uf.Flash, flash); gl.uniform1f(uf.Time, worldTime);
+    gl.uniform1f(uf.Alert, raid ? (raid.phase === 'warn' ? 0.12 : 0.22)*(0.6 + 0.4*Math.sin(worldTime*5)) : 0);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
+  return {render, resize:resizeGL};
+}
+let ctx2d = null; // fallback
+function present(){
+  const amb = ambient();
+  const lights = collectLights(amb);
+  if (GLR) GLR.render(amb, lights);
+  else { if (!ctx2d) ctx2d = $('gl').getContext('2d'); ctx2d.drawImage(AC, 0, 0); }
+}
+
+// ============================================================ UI
+function toast(msg, col = '#dff6ff', ms = 3200){
+  const el = document.createElement('div'); el.className = 'toast box'; el.textContent = msg; el.style.color = col;
+  const box = $('toasts'); box.appendChild(el);
+  while (box.children.length > 5) box.firstChild.remove();
+  setTimeout(() => el.remove(), ms);
+}
+function fade(on, cb){ const f = $('fade'); f.style.opacity = on ? 1 : 0; setTimeout(cb, 480); }
+function renderHUD(){
+  const P = PLANETS[S.planet], h = hourOfDay(), hh = Math.floor(h), mm = Math.floor((h - hh)*6)*10;
+  const isDay = h >= 6 && h < 19;
+  $('hudTL').innerHTML =
+    `<div class="pl">${P.n} <span style="font-size:12px;color:#8aa4d6">${P.sub}</span></div>
+     <div class="row">${icon(SEASONS[season()].icon)} ${SEASONS[season()].n} ${dayInSeason()}일 · ${day()}일차</div>
+     <div class="row">${icon(isDay ? ['icons',2,2] : ['icons',0,2])} ${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}${h >= 22 ? ' <span style="color:#ff9ab0">· 늦었어요! 집에서 잠을 자세요</span>' : ''}</div>`;
+  let rl = '';
+  if (raid && raid.phase === 'warn') rl = `<div class="row" style="color:#ff8a6a">⚠ 침입 경보 · ${String(Math.floor(raid.at % 24)).padStart(2,'0')}:00 도착</div>`;
+  else if (raid) rl = `<div class="row" style="color:#ff8a6a">⚠ 침입 중! 남은 적 ${aliens.length + raid.queue.length}</div>`;
+  if (rl) $('hudTL').innerHTML += rl;
+  $('hudTR').innerHTML = `<span>${icon(['icons',2,1])}${fmt(S.credits)}</span><span>${icon(['icons',3,1])}${fmt(S.data)}</span>`;
+}
+function slotInfo(id){
+  // icon + count for a hotbar/inventory entry
+  const tl = TOOL_BY[id]; if (!tl) return null;
+  const ic = id === 'seed' ? [CROPS[S.seed].sheet, 4, CROPS[S.seed].row] : tl.icon;
+  let n = '';
+  if (id === 'seed') n = S.seeds[S.seed] || 0;
+  if (id === 'pest') n = S.items.pest;
+  if (id === 'fert') n = S.items.fert;
+  if (MACHINE[id]) n = S.items[MACHINE[id]];
+  return {tl, ic, n, locked: tl.req && !has(tl.req)};
+}
+function slotHTML(id, attrs, cls = ''){
+  const si = slotInfo(id), max = has('bigcan') ? 40 : 15;
+  if (!si) return `<div class="slot empty ${cls}" ${attrs}></div>`;
+  const bar = id === 'can' ? `<div class="bar"><i style="width:${S.water/max*100}%"></i></div>` : '';
+  return `<div class="slot ${cls} ${si.locked ? 'off' : ''} ${MACHINE[id] && !si.n ? 'zero' : ''}" ${attrs} title="${si.tl.n}">${icon(si.ic)}${si.n !== '' ? `<span class="n">${si.n}</span>` : ''}${bar}</div>`;
+}
+function renderHotbar(){
+  if (drag && drag.moved) return;
+  $('hotbar').innerHTML = S.hotbar.map((id, i) =>
+    slotHTML(id, `data-hslot="${i}" data-drag="hot:${i}"`, S.tool === i ? 'sel' : '').replace('class="slot', `data-k="${(i+1) % 10}" class="slot`)).join('');
+  const tl = curTool();
+  $('toolname').textContent = tl.id === 'seed' ? `씨앗: ${CROPS[S.seed].n} — ${tl.desc}` : `${tl.n} — ${tl.desc}`;
+}
+// ---------- drag & drop between inventory and hotbar
+let drag = null;
+function placeInHotbar(id, idx){
+  const old = S.hotbar.indexOf(id);
+  if (old >= 0) S.hotbar[old] = S.hotbar[idx];   // moving an equipped item swaps places
+  S.hotbar[idx] = id;
+}
+document.addEventListener('mousedown', e => {
+  const el = e.target.closest('[data-drag]'); if (!el || e.button !== 0) return;
+  const [kind, v] = el.dataset.drag.split(':');
+  drag = {kind, v, x:e.clientX, y:e.clientY, moved:false, ghost:null};
+  e.preventDefault();
+});
+document.addEventListener('mousemove', e => {
+  if (!drag) return;
+  if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 6) {
+    const id = drag.kind === 'hot' ? S.hotbar[+drag.v] : drag.v;
+    const si = slotInfo(id); if (!si) { drag = null; return; }
+    drag.moved = true; drag.id = id;
+    const g = document.createElement('img'); g.className = 'px dragghost'; g.src = iconURL(si.ic);
+    document.body.appendChild(g); drag.ghost = g;
+  }
+  if (drag.ghost) { drag.ghost.style.left = e.clientX + 'px'; drag.ghost.style.top = e.clientY + 'px'; }
+  document.querySelectorAll('.slot.drop').forEach(s => s.classList.remove('drop'));
+  if (drag.moved) { const t = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-hslot]'); if (t) t.classList.add('drop'); }
+});
+document.addEventListener('mouseup', e => {
+  if (!drag) return;
+  const d = drag; drag = null;
+  if (d.ghost) d.ghost.remove();
+  document.querySelectorAll('.slot.drop').forEach(s => s.classList.remove('drop'));
+  if (!d.moved) {                                   // plain click
+    if (d.kind === 'hot') selectTool(+d.v);
+    else if (d.kind === 'seedsel') { S.seed = d.v; const si = S.hotbar.indexOf('seed'); if (si >= 0) S.tool = si; }
+    else if (d.kind === 'inv') { placeInHotbar(d.v, S.tool); toast(`${TOOL_BY[d.v].n}을(를) ${(S.tool+1) % 10}번 칸에 꺼냈습니다`); }
+  } else {
+    const under = document.elementFromPoint(e.clientX, e.clientY);
+    const hs = under?.closest('[data-hslot]');
+    if (hs && d.kind !== 'seedsel') {
+      const idx = +hs.dataset.hslot;
+      if (d.kind === 'hot') { const a = +d.v; [S.hotbar[a], S.hotbar[idx]] = [S.hotbar[idx], S.hotbar[a]]; if (S.tool === a) S.tool = idx; }
+      else placeInHotbar(d.v, idx);
+    } else if (d.kind === 'hot' && under?.closest('#invArea, #modal')) {
+      S.hotbar[+d.v] = null;                       // dropped back into the bag
+    }
+  }
+  renderHotbar(); if (panelKind === 'inv') renderPanel();
+});$('hotbar').addEventListener('wheel', e => e.stopPropagation());
+function meter(v, col){ return `<span class="meter"><i style="width:${clamp(v,0,1)*100}%;background:${col}"></i></span>`; }
+function fertLabel(v){ return v >= 75 ? '비옥' : v >= 50 ? '양호' : v >= 25 ? '척박' : '고갈'; }
+function renderInfo(){
+  if (!started || modalOpen) { $('info').innerHTML = ''; return; }
+  const tt = targetTile(), t = tileAt(tt.x, tt.y);
+  if (!t) { $('info').innerHTML = ''; return; }
+  let h = '';
+  const lp = plotAt(tt.x, tt.y);
+  if (lp >= 0 && !plotOpen(lp)) h = `<b>잠긴 구역</b><br>[E] 해금: ${fmt(nextPlotCost())} 크레딧`;
+  else if (t.st) {
+    const st = STRUCTS.find(s => s.id === t.st);
+    h = st ? `<b>${st.n}</b><br>[E] ${st.id === 'tank' ? '물 보충' : st.id === 'home' ? '잠자기 · 저장' : st.id === 'shop' ? '사고 팔기' : st.id === 'lab' ? '연구하기' : '행성 이동'}` : '<b>가로등</b>';
+  } else if (t.t === 'w') h = `<b>${t.o ? '황무지' : '거친 땅'}</b><br>개간 드릴로 개간: ${clearCost()} 크레딧${t.o && MINERALS[t.o[0] === 0 && t.o[1] === 0 ? 'stone' : t.o[0] === 2 && t.o[1] === 0 ? 'crystal' : ''] ? ' · 광물 채굴' : ''}`;
+  else if (t.t === 'b') h = '<b>행성 경계</b>';
+  else if (t.t === 'g' || t.t === 's') {
+    const exact = has('analyzer');
+    h = `<b>${t.t === 's' ? '밭' : '개간된 땅'}</b>${t.spr ? ' · 스프링클러' : ''}<br>`;
+    h += `지력 ${meter(t.fert/100, t.fert >= 50 ? '#5ff2c8' : '#ff9a7a')} ${exact ? Math.round(t.fert) : fertLabel(t.fert)}`;
+    if (t.t === 's') h += `<br>수분 ${meter(t.moist, '#4fe0ff')} ${t.moist > 0 ? '촉촉' : '건조'}`;
+    if (!t.crop && t.t === 's' && t.fert < 100) h += `<br><span style="color:#8aa4d6">휴경 중: 지력 회복 +${regenRate()*24}/일</span>`;
+    if (t.last) h += `<br><span style="color:#8aa4d6">이전 작물: ${CROPS[t.last].n}</span>`;
+    const c = t.crop;
+    if (c) {
+      const C = CROPS[c.id];
+      h += `<br><b>${C.n}</b> `;
+      if (c.dead) h += '<span style="color:#ff7a9a">시듦 (괭이로 제거)</span>';
+      else if (c.pest) h += `<span style="color:#c6ff5a">해충! ${30 - c.pest}시간 후 시듦</span>`;
+      else if (c.g >= C.hours) h += '<span style="color:#ffe066">수확 가능! [E]</span>';
+      else h += `${Math.floor(c.g/C.hours*100)}% · 약 ${Math.ceil((C.hours - c.g)/growMult(c.id, S.planet))}시간${t.moist > 0 ? '' : ' <span style="color:#ff9a7a">(물 필요)</span>'}`;
+      if (exact && !c.dead) { const o = gradeOdds(gradeQ(t, c, S.planet)); h += '<br>' + o.map((p, i) => `<span class="chip" style="color:${GRADES[i].col}">${GRADES[i].k} ${Math.round(p*100)}%</span>`).join(''); }
+    }
+  }
+  $('info').innerHTML = h;
+}
+const HINTS = [
+  {t:'괭이(1)를 들고 개간된 땅을 바라본 채 [E]를 눌러 밭을 일구세요', done:() => farm().tiles.some(t => t.t === 's')},
+  {t:'씨앗(3)을 골라 밭에 심으세요', done:() => Object.values(S.farms).some(f => f.tiles.some(t => t.crop))},
+  {t:'물뿌리개(2)로 물을 주세요 — 물이 떨어지면 급수탱크에서 보충', done:() => Object.values(S.farms).some(f => f.tiles.some(t => t.crop && t.moist > 0))},
+  {t:'작물이 자라면 [E]로 수확하세요 — 밤에는 거주 돔에서 잠을 자면 시간이 흘러요', done:() => S.harvested > 0},
+  {t:'교역 터미널에서 수확물을 판매하세요 (시세는 계속 변해요)', done:() => S.earned > 0},
+  {t:'연구소에서 새로운 작물이나 장비를 연구하세요', done:() => Object.keys(S.research).length > 0},
+  {t:'잠긴 구역을 바라보고 [E]를 눌러 크레딧으로 새 밭 구역을 해금하세요', done:() => Object.values(S.farms).some(f => f.plots.filter(Boolean).length > 1)},
+  {t:'네뷸라 항로를 연구해 새로운 행성으로 가보세요 (발사대)', done:() => S.planets.length > 1},
+  {t:'최종 목표: 은하 농업 연맹 인증을 연구하세요', done:() => S.won},
+];
+function renderHint(){
+  while (S.hint < HINTS.length && HINTS[S.hint].done()) S.hint++;
+  const el = $('hint');
+  if (S.hint >= HINTS.length || modalOpen) { el.style.display = 'none'; return; }
+  el.style.display = ''; el.textContent = '▶ ' + HINTS[S.hint].t;
+}
+
+// ---------- panels
+let panelKind = null, shopTab = 'sell', plotSel = -1;
+function openPanel(kind){ panelKind = kind; modalOpen = true; $('modal').classList.add('on'); renderPanel(); }
+function closeModal(){ modalOpen = false; panelKind = null; $('modal').classList.remove('on'); }
+$('modal').addEventListener('mousedown', e => { if (e.target.id === 'modal') closeModal(); });
+function spark(hist){
+  const h = hist.slice(-24), mn = Math.min(...h), mx = Math.max(...h), r = mx - mn || 1;
+  const pts = h.map((v, i) => `${i*3},${18 - (v - mn)/r*16}`).join(' ');
+  return `<svg width="70" height="20" style="vertical-align:middle"><polyline points="${pts}" fill="none" stroke="#4fe0ff" stroke-width="1.5"/></svg>`;
+}
+const unlocked = id => !CROPS[id].req || has(CROPS[id].req);
+function renderPanel(){
+  const P = $('panel'); let h = '';
+  const close = '<button class="x" data-a="close">닫기 [Esc]</button>';
+  if (panelKind === 'home') {
+    h = `<h2>${icon(['icons',0,3])} 거주 돔 ${close}</h2>
+      <p style="font-size:14px;line-height:1.7">편안한 캡슐 침대가 있습니다. 잠을 자면 다음 날 아침 6시가 되고 게임이 저장됩니다.<br>밤사이에도 작물은 수분이 남아있는 동안 계속 자랍니다.</p>
+      <button data-a="sleep" class="gold">잠자기</button> <button data-a="save">저장만 하기</button> <button data-a="help">도움말</button>`;
+  } else if (panelKind === 'shop') {
+    h = `<h2>${icon(['icons',3,3])} 교역 터미널 — 은하 시장 ${close}</h2>
+      <div class="tabs"><button data-a="tab" data-v="sell" class="${shopTab === 'sell' ? 'on' : ''}">판매</button><button data-a="tab" data-v="buy" class="${shopTab === 'buy' ? 'on' : ''}">구매</button>
+      <span style="margin-left:auto;font-size:14px;align-self:center">${icon(['icons',2,1], 'px" style="width:20px;height:20px;vertical-align:middle')} ${fmt(S.credits)} 크레딧</span></div>`;
+    if (shopTab === 'sell') {
+      h += `<table><tr><th></th><th>작물</th><th>시세 (일반 등급)</th><th>24시간 추이</th><th>보유 (등급별)</th><th></th></tr>`;
+      let any = false;
+      for (const id of CROP_IDS) {
+        if (!unlocked(id) && !GRADES.some((g, i) => S.inv[id+'_'+i])) continue;
+        const m = S.market[id], prev = m.hist[Math.max(0, m.hist.length - 7)];
+        const tr = m.m > prev*1.02 ? '<span class="up">▲</span>' : m.m < prev*0.98 ? '<span class="down">▼</span>' : '<span style="color:#8aa4d6">■</span>';
+        const own = GRADES.map((g, i) => S.inv[id+'_'+i] ? `<span class="chip" style="color:${g.col}">${g.k}×${S.inv[id+'_'+i]} · ${priceOf(id, i)}</span>` : '').join('');
+        const cnt = GRADES.reduce((a, g, i) => a + (S.inv[id+'_'+i] || 0), 0);
+        if (cnt) any = true;
+        const inS = CROPS[id].seasons.includes(season());
+        h += `<tr><td>${cropIcon(id)}</td><td>${CROPS[id].n}${inS ? '<br><span style="font-size:11px;color:#8aa4d6">제철 (공급↑)</span>' : ''}</td><td>${priceOf(id)} ${tr}</td><td>${spark(m.hist)}</td><td>${own || '<span style="color:#56688f">-</span>'}</td>
+          <td>${cnt ? `<button data-a="sell1" data-v="${id}">1개</button> <button data-a="sell" data-v="${id}">모두</button>` : ''}</td></tr>`;
+      }
+      h += `</table><p style="font-size:12px;color:#8aa4d6">많이 팔수록 시세가 떨어집니다. 제철 작물은 공급이 많아 조금 저렴합니다. 높은 등급일수록 비싸게 팔립니다.</p>`;
+      const mins = Object.keys(MINERALS).filter(id => S.res[id] > 0);
+      if (mins.length) {
+        any = true;
+        h += `<table><tr><th></th><th>광물 (개간 시 채굴)</th><th>단가</th><th>보유</th><th></th></tr>`;
+        for (const id of mins) h += `<tr><td>${icon(MINERALS[id].icon)}</td><td>${MINERALS[id].n}</td><td>${mineralPrice(id)}</td><td>${S.res[id]}</td><td><button data-a="sellr1" data-v="${id}">1개</button> <button data-a="sellr" data-v="${id}">모두</button></td></tr>`;
+        h += '</table>';
+      }
+      if (any) h += `<button class="gold" data-a="sellall">전부 판매</button>`;
+    } else {
+      h += `<table><tr><th></th><th>품목</th><th>가격</th><th>보유</th><th>제철</th><th></th></tr>`;
+      for (const id of CROP_IDS) {
+        if (!unlocked(id)) continue;
+        const C = CROPS[id];
+        h += `<tr><td>${cropIcon(id)}</td><td>${C.n} 씨앗<br><span style="font-size:11px;color:#8aa4d6">${C.hours}시간 · 지력 -${C.drain}${C.regrow ? ' · 재수확' : ''} · 특산지 ${PLANETS[C.spec].n}</span></td><td>${seedPrice(id)}</td><td>${S.seeds[id] || 0}</td>
+          <td style="font-size:12px">${C.seasons.map(s => SEASONS[s].n).join(', ')}</td>
+          <td><button data-a="buy" data-v="${id}" data-q="1">+1</button> <button data-a="buy" data-v="${id}" data-q="5">+5</button> <button data-a="buy" data-v="${id}" data-q="10">+10</button></td></tr>`;
+      }
+      for (const it of SHOP_ITEMS) {
+        if (it.req && !has(it.req)) continue;
+        h += `<tr><td>${icon(it.icon)}</td><td>${it.n}</td><td>${it.price}</td><td>${S.items[it.id]}</td><td></td>
+          <td><button data-a="buyi" data-v="${it.id}" data-q="1">+1</button> <button data-a="buyi" data-v="${it.id}" data-q="5">+5</button></td></tr>`;
+      }
+      h += '</table>';
+    }
+  } else if (panelKind === 'lab') {
+    const CW = 104, RH = 60, NS = 52, OX = 8, OY = 24;
+    const cols = 6, rows = 7, TW = OX*2 + (cols-1)*CW + NS, TH = OY + (rows-1)*RH + NS + 6;
+    const state = r => has(r.id) ? 'done' : r.req.every(has) ? ((S.credits >= r.cost && S.data >= r.d) ? 'ready' : 'avail') : 'lock';
+    const nx = r => OX + r.c*CW, ny = r => OY + r.r*RH;
+    let lines = '';
+    for (const r of RESEARCH) for (const q of r.req) {
+      const a = RES[q], x1 = nx(a) + NS, y1 = ny(a) + NS/2, x2 = nx(r), y2 = ny(r) + NS/2, mx = x2 - 14;
+      const col = has(r.id) ? '#6fd39a' : has(q) ? '#e8b65c' : '#3a4566';
+      lines += `<path d="M${x1} ${y1}H${mx}V${y2}H${x2}" fill="none" stroke="${col}" stroke-width="3" stroke-dasharray="${has(q) ? '' : '4 4'}"/>`;
+    }
+    const heads = ['기초','발전','응용','고급','첨단','최종'].map((t, i) => `<div class="rhead" style="left:${OX + i*CW - 20}px;width:${NS + 40}px">${t}</div>`).join('');
+    const nodes = RESEARCH.map(r => `<div class="rnode ${state(r)}" data-r="${r.id}" style="left:${nx(r)}px;top:${ny(r)}px">${icon(r.ic)}</div>`).join('');
+    h = `<h2>${icon(['icons',2,3])} 연구소 ${close}</h2>
+      <div class="rbar">${icon(['icons',2,1])} ${fmt(S.credits)} &nbsp; ${icon(['icons',3,1])} ${fmt(S.data)}</div>
+      <div class="rtree" style="width:${TW}px;height:${TH}px">${heads}<svg width="${TW}" height="${TH}">${lines}</svg>${nodes}<div id="rtip" class="frame"></div></div>`;
+  } else if (panelKind === 'inv') {
+    const cell = (id, extra = '') => slotHTML(id, `data-drag="inv:${id}"`, extra);
+    const tools = ['hoe','can','seed','pest','blast','drill','fert'];
+    const machines = ['spr','fence','tur'].filter(id => has(TOOL_BY[id].req) || S.items[MACHINE[id]] > 0);
+    const seeds = CROP_IDS.filter(id => unlocked(id) || S.seeds[id] > 0);
+    const crops = [];
+    for (const id of CROP_IDS) GRADES.forEach((g, i) => { if (S.inv[id+'_'+i]) crops.push([id, i, S.inv[id+'_'+i]]); });
+    h = `<h2>${icon(['icons',3,3])} 가방 ${close}</h2>
+      <div class="invhint">드래그해서 도구 칸에 배치 · 도구 칸 아이템을 이곳으로 끌어오면 집어넣기 · 클릭하면 선택된 칸(${(S.tool+1) % 10}번)에 꺼내기</div>
+      <div class="invrow">${S.hotbar.map((id, i) => slotHTML(id, `data-hslot="${i}" data-drag="hot:${i}"`, S.tool === i ? 'sel' : '').replace('class="slot', `data-k="${(i+1) % 10}" class="slot`)).join('')}</div>
+      <div id="invArea">
+        <h4>도구</h4><div class="invgrid">${tools.map(id => cell(id, S.hotbar.includes(id) ? 'eq' : '')).join('')}</div>
+        <h4>자동 기계 <span>교역 터미널에서 구매 · 개간 드릴로 회수하면 가방으로</span></h4>
+        <div class="invgrid">${machines.length ? machines.map(id => cell(id, S.hotbar.includes(id) ? 'eq' : '')).join('') : '<span class="none">연구 후 구매할 수 있어요 (전기 울타리 · 스프링클러 · 자동 포탑)</span>'}</div>
+        <h4>씨앗 <span>클릭해서 심을 씨앗 선택</span></h4>
+        <div class="invgrid">${seeds.map(id => `<div class="slot ${S.seed === id ? 'sel' : ''}" data-drag="seedsel:${id}" title="${CROPS[id].n}">${cropIcon(id)}<span class="n">${S.seeds[id] || 0}</span></div>`).join('')}</div>
+        <h4>광물 <span>개간할 때 바위·수정에서 채굴 · 교역 터미널에서 판매</span></h4>
+        <div class="invgrid">${Object.keys(MINERALS).filter(id => S.res[id] > 0).map(id => `<div class="slot" title="${MINERALS[id].n}">${icon(MINERALS[id].icon)}<span class="n">${S.res[id]}</span></div>`).join('') || '<span class="none">없음</span>'}</div>
+        <h4>수확물</h4>
+        <div class="invgrid">${crops.length ? crops.map(([id, g, n]) => `<div class="slot" title="${CROPS[id].n} ${GRADES[g].n}">${cropIcon(id)}<span class="n" style="color:${GRADES[g].col}">${GRADES[g].k}${n}</span></div>`).join('') : '<span class="none">없음</span>'}</div>
+      </div>`;
+  } else if (panelKind === 'pad') {
+    h = `<h2>${icon(['icons',1,3])} 발사대 — 행성 이동 ${close}</h2><p style="font-size:13px;margin:0 0 10px">이동 시 연료비 40 크레딧, 3시간 소요. 각 행성의 농장은 따로 관리되며, 떠나 있어도 작물은 계속 자랍니다.</p>`;
+    for (const pid of PLANET_IDS) {
+      const Pl = PLANETS[pid], here = pid === S.planet, open = !Pl.route || has(Pl.route);
+      h += `<div class="planet"><img class="sw" src="${A[Pl.ground].alb.toDataURL()}"><div class="t"><b>${Pl.n}</b> <span style="color:#8aa4d6">${Pl.sub}</span><br>${Pl.desc}<br>특산 작물(등급↑): ${Pl.specs}</div>
+        ${here ? '<span style="color:#3fe0a0">현재 위치</span>' : open ? `<button data-a="travel" data-v="${pid}" ${S.credits >= 40 ? '' : 'disabled'}>이동</button>` : `<span style="color:#8aa4d6">필요: ${RES[Pl.route].n}</span>`}</div>`;
+    }
+  } else if (panelKind === 'help') {
+    h = `<h2>도움말 ${close}</h2><div style="font-size:14px;line-height:1.75">
+      <b style="color:#7ff0ff">조작</b> — WASD 이동 · E/Space/클릭 사용 · 1~0 도구 · Q 씨앗 변경 · F 지력 오버레이 · Esc 닫기<br>
+      <b style="color:#7ff0ff">가방</b> — I 키로 열어 도구·자동 기계를 도구 칸으로 드래그해 꺼내고, 도구 칸끼리도 드래그로 위치를 바꿀 수 있어요.<br>
+      <b style="color:#7ff0ff">농사</b> — 괭이로 밭을 일구고 씨앗을 심은 뒤 물을 주세요. 작물은 <u>흙이 촉촉한 동안만</u> 자랍니다. 다 자라면 아무 도구로나 [E] 수확.<br>
+      <b style="color:#7ff0ff">지력</b> — 지력이 높을수록 높은 등급(C/B/A/S)이 나옵니다. 수확하면 지력이 줄고, <u>같은 작물을 연달아 심으면 더 많이</u> 줄어요. 빈 밭은 시간이 지나면 회복됩니다. 비료로 즉시 회복.<br>
+      <b style="color:#7ff0ff">등급</b> — 지력 · 물을 꾸준히 준 비율 · 제철 여부 · 행성 특산 여부로 결정됩니다.<br>
+      <b style="color:#7ff0ff">병충해</b> — 해충이 붙으면 성장이 멈추고 30시간 뒤 시듭니다. 옆 작물로 번지니 농약으로 빨리 퇴치하세요. 가끔 해충 떼가 습격합니다.<br>
+      <b style="color:#7ff0ff">계절</b> — 7일마다 결빙기→해빙기→개화기→폭풍기. 제철 작물은 25% 빨리 자랍니다. 폭풍기엔 해충이 늘고 흙이 빨리 마릅니다.<br>
+      <b style="color:#7ff0ff">시장</b> — 시세는 매시간 변하고 많이 팔면 떨어집니다. 수요 급증 소식을 노리세요.<br>
+      <b style="color:#7ff0ff">개간</b> — 개간 드릴로 황무지를 개간하면 밭을 넓힐 수 있습니다(비용 점점 증가).<br>
+      <b style="color:#7ff0ff">침입</b> — 둘째 날부터 주기적으로 외계생명체가 침입해 작물을 먹어치웁니다. 경보가 울리면 퇴치기(5)로 쏘거나(클릭하면 마우스 방향), 전기 울타리·자동 포탑을 연구해 설치하세요. 처치하면 크레딧과 데이터를 얻고, 피해 없이 막으면 보너스!<br>
+      <b style="color:#7ff0ff">시간</b> — 하루는 약 2분. 새벽 2시가 넘으면 쓰러집니다. 자동 저장됩니다.</div>`;
+  } else if (panelKind === 'plot') {
+    const cost = nextPlotCost(), n = farm().plots.filter(Boolean).length;
+    h = `<h2>${icon(['icons',2,1])} 밭 구역 해금 ${close}</h2>
+      <p style="font-size:16px;line-height:2">6×6 크기의 새 밭 구역을 해금합니다. 해금하면 울타리가 세워지고 그 안에서 밭을 일굴 수 있어요.<br>
+      구역 안의 황무지는 개간 드릴로 따로 개간해야 합니다.<br>
+      보유 구역 ${n} / ${PLOTS.length} · 해금 비용 <b style="color:#f2c66d">${fmt(cost)} 크레딧</b> (보유 ${fmt(S.credits)})</p>
+      <button class="gold" data-a="unlockplot" ${S.credits >= cost ? '' : 'disabled'}>해금하기</button>`;
+  } else if (panelKind === 'win') {
+    h = `<h2>${icon(['icons',0,2])} 은하 농업 연맹 인증 획득! ${close}</h2><p style="font-size:15px;line-height:1.8">축하합니다! ${day()}일 만에 세 행성을 일군 전설의 우주 농부가 되었습니다.<br>총 판매액 ${fmt(S.earned)} 크레딧 · 총 수확 ${S.harvested}회<br>계속해서 농장을 키워보세요.</p>`;
+  }
+  P.innerHTML = h;
+}
+$('panel').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const a = b.dataset.a, v = b.dataset.v, q = +b.dataset.q || 1;
+  if (a === 'close') return closeModal();
+  if (a === 'unlockplot') { const cost = nextPlotCost(); if (plotSel < 0 || plotOpen(plotSel) || S.credits < cost) return; S.credits -= cost; farm().plots[plotSel] = true; closeModal(); const pl = PLOTS[plotSel]; burst((pl.x + 3)*T, (pl.y + 3)*T, 40, '#f2c66d', 1, 120); toast(`새 밭 구역을 해금했습니다! (-${fmt(cost)} 크레딧)`, '#ffe066'); save(); return; }
+  if (a === 'sleep') return sleep(false);
+  if (a === 'save') { save(); toast('저장되었습니다'); }
+  if (a === 'help') return openPanel('help');
+  if (a === 'tab') shopTab = v;
+  if (a === 'sell1' || a === 'sell') sellCrop(v, a === 'sell1' ? 1 : Infinity);
+  if (a === 'sellall') { for (const id of CROP_IDS) sellCrop(id, Infinity); for (const id in MINERALS) sellMineral(id, Infinity); }
+  if (a === 'sellr1' || a === 'sellr') sellMineral(v, a === 'sellr1' ? 1 : Infinity);
+  if (a === 'buy') { const c = seedPrice(v)*q; if (S.credits < c) toast('크레딧이 부족합니다', '#ff7a9a'); else { S.credits -= c; S.seeds[v] = (S.seeds[v] || 0) + q; } }
+  if (a === 'buyi') { const it = SHOP_ITEMS.find(i => i.id === v), c = it.price*q; if (S.credits < c) toast('크레딧이 부족합니다', '#ff7a9a'); else { S.credits -= c; S.items[v] += q; } }
+  if (a === 'travel') return travel(v);
+  renderPanel(); renderHotbar();
+});
+function doResearch(v){
+  {
+    const r = RES[v];
+    if (has(v)) return;
+    if (!r.req.every(has)) return toast(`먼저 필요: ${r.req.filter(x => !has(x)).map(x => RES[x].n).join(', ')}`, '#ff9a7a');
+    if (S.credits < r.cost || S.data < r.d) return toast('크레딧 또는 연구 데이터가 부족합니다', '#ff9a7a');
+    {
+      S.credits -= r.cost; S.data -= r.d; S.research[v] = 1;
+      toast(`연구 완료: ${r.n}`, '#3fe0a0', 4500);
+      for (const id of CROP_IDS) if (CROPS[id].req === v) { S.seeds[id] = (S.seeds[id] || 0) + 3; toast(`${CROPS[id].n} 씨앗 3개를 받았습니다`, '#6dffb0'); }
+      if (v === 'bigcan') S.water = 40;
+      if (v === 'federation') { S.won = true; save(); return openPanel('win'); }
+      save();
+    }
+  }
+  renderPanel(); renderHotbar();
+}
+// research tree: click to research, hover for tooltip
+$('panel').addEventListener('mousedown', e => {
+  const n = e.target.closest('.rnode'); if (n) doResearch(n.dataset.r);
+});
+$('panel').addEventListener('mousemove', e => {
+  const tip = $('rtip'); if (!tip) return;
+  const n = e.target.closest('.rnode');
+  if (!n) { tip.style.display = 'none'; return; }
+  const r = RES[n.dataset.r], done = has(r.id), reqOk = r.req.every(has);
+  const okC = S.credits >= r.cost, okD = S.data >= r.d;
+  let h = `<div class="tn">${r.n}</div><div>${r.desc}</div>`;
+  if (done) h += '<div style="color:#6fd39a">✔ 연구 완료</div>';
+  else {
+    h += `<div><span style="color:${okC ? '#f2c66d' : '#e8707a'}">${fmt(r.cost)} 크레딧</span> · <span style="color:${okD ? '#c99bf0' : '#e8707a'}">${r.d} 데이터</span></div>`;
+    if (r.req.length) h += `<div style="color:#9aa6c8">필요: ${r.req.map(x => `<span style="color:${has(x) ? '#6fd39a' : '#e8707a'}">${RES[x].n}</span>`).join(', ')}</div>`;
+    h += reqOk ? (okC && okD ? '<div style="color:#f2c66d">▶ 클릭하여 연구</div>' : '<div style="color:#9aa6c8">자원이 부족합니다</div>') : '';
+  }
+  tip.innerHTML = h; tip.style.display = 'block';
+  const nl = parseInt(n.style.left), nt = parseInt(n.style.top), tw = n.parentNode.offsetWidth;
+  let x = nl + 60, y = nt - 4;
+  if (x + 270 > tw) x = nl - 274;
+  tip.style.left = x + 'px'; tip.style.top = y + 'px';
+});
+function sellMineral(id, n){
+  const k = Math.min(n, S.res[id] || 0); if (!k) return;
+  const gain = k * mineralPrice(id); S.res[id] -= k; S.credits += gain; S.earned += gain;
+  toast(`${MINERALS[id].n} ${k}개 판매 +${fmt(gain)} 크레딧`, '#ffe066');
+}
+function sellCrop(id, n){
+  let gain = 0, sold = 0;
+  for (let g = 3; g >= 0 && sold < n; g--) {
+    const k = id + '_' + g;
+    while (S.inv[k] > 0 && sold < n) {
+      gain += priceOf(id, g); S.inv[k]--; sold++;
+      S.market[id].m = Math.max(0.4, S.market[id].m - (has('cryo') ? 0.009 : 0.018));
+    }
+    if (!S.inv[k]) delete S.inv[k];
+  }
+  if (sold) { S.credits += gain; S.earned += gain; toast(`${CROPS[id].n} ${sold}개 판매 +${fmt(gain)} 크레딧`, '#ffe066'); }
+}
+
+// ============================================================ MOUSE
+const glc = $('gl');
+glc.addEventListener('mouseleave', () => { mouse.over = false; });
+glc.addEventListener('mousemove', e => {
+  mouse.over = true; glc.style.cursor = curTool().id === 'blast' ? 'none' : '';
+  mouse.x = e.clientX; mouse.y = e.clientY; mouse.moved = 1;
+  mouse.tile = {x:Math.floor((e.clientX/SCALE + camX)/T), y:Math.floor((e.clientY/SCALE + camY)/T)};
+});
+glc.addEventListener('mousedown', e => {
+  if (!started || modalOpen || busy) return;
+  mouse.moved = 1;
+  mouse.tile = {x:Math.floor((e.clientX/SCALE + camX)/T), y:Math.floor((e.clientY/SCALE + camY)/T)};
+  const p = S.player, tx = Math.floor(p.x/T), ty = Math.floor((p.y-4)/T), m = mouse.tile;
+  if (curTool().id === 'blast' && !(tileAt(m.x, m.y) || {}).st) { const wx = e.clientX/SCALE + camX, wy = e.clientY/SCALE + camY; const ddx = wx - p.x, ddy = wy - p.y + 14; p.dir = Math.abs(ddx) > Math.abs(ddy) ? (ddx < 0 ? 2 : 3) : (ddy < 0 ? 1 : 0); return playerBlast(wx, wy); }
+  if (Math.abs(m.x - tx) <= 1 && Math.abs(m.y - ty) <= 1) {
+    if (m.x !== tx || m.y !== ty) p.dir = Math.abs(m.x - tx) >= Math.abs(m.y - ty) ? (m.x < tx ? 2 : 3) : (m.y < ty ? 1 : 0);
+    act(m.x, m.y);
+  } else {
+    const t = tileAt(m.x, m.y);
+    toast(t && t.st ? '가까이 다가가서 상호작용하세요' : '너무 멉니다 — 가까이 다가가세요');
+  }
+});
+glc.addEventListener('wheel', e => { if (!started || modalOpen) return; S.tool = (S.tool + (e.deltaY > 0 ? 1 : 9)) % 10; renderHotbar(); }, {passive:true});
+
+// ============================================================ LOOP
+let last = performance.now(), hudT = 0, saveT = 0, boltT = 12;
+function updateWeather(dt){
+  const kind = PLANETS[S.planet].weather;
+  const want = kind === 'snow' ? 70 : kind === 'spore' ? 40 : 30;
+  while (weather.length < want) {
+    const w = {x:rnd()*W, y:rnd()*H, s:1, glow:0};
+    if (kind === 'snow') { w.vx = -6 - rnd()*6; w.vy = 12 + rnd()*14; w.col = '#e6f4ff'; w.s = rnd() < 0.3 ? 2 : 1; }
+    else if (kind === 'spore') { w.vx = (rnd()-0.5)*6; w.vy = -3 - rnd()*5; w.col = '#8dffcf'; w.glow = 1; w.ph = rnd()*6; }
+    else { w.vx = 30 + rnd()*30; w.vy = (rnd()-0.5)*8; w.col = '#c9a8ff'; w.glow = rnd() < 0.5 ? 1 : 0; }
+    weather.push(w);
+  }
+  for (const w of weather) {
+    w.x += w.vx*dt + (w.ph !== undefined ? Math.sin(worldTime + w.ph)*0.2 : 0); w.y += w.vy*dt;
+    if (w.x < -4) w.x += W + 8; if (w.x > W + 4) w.x -= W + 8;
+    if (w.y < -4) w.y += H + 8; if (w.y > H + 4) w.y -= H + 8;
+  }
+  if (weather.length > want) weather.length = want;
+  // volta lightning storms
+  flash = Math.max(0, flash - dt*3);
+  if (S.planet === 'volta' && started) {
+    boltT -= dt * (season() === 3 ? 2 : 1);
+    if (boltT <= 0) {
+      boltT = 18 + rnd()*30; flash = 0.9;
+      const f = farm(), soil = f.tiles.map((t, i) => [t, i]).filter(([t]) => t.t === 's');
+      if (soil.length) { const [t, i] = soil[Math.floor(rnd()*soil.length)]; t.fert = Math.min(100, t.fert + 12); burst((i%MW + .5)*T, (Math.floor(i/MW) + .5)*T, 24, '#e0c8ff', 1, 90); floatText((i%MW + .5)*T, Math.floor(i/MW)*T, '번개! 지력 +12', '#e0c8ff'); }
+    }
+  }
+}
+function frame(now){
+  const dt = Math.min(0.05, (now - last)/1000); last = now;
+  worldTime += dt;
+  if (started && !modalOpen && !busy) {
+    const before = Math.floor(S.time);
+    S.time += dt / SEC_PER_HOUR;
+    if (Math.floor(S.time) > before) { const end = S.time; S.time = before; advanceHours(end - before); }
+    if (hourOfDay() >= 2 && hourOfDay() < 6) sleep(true);
+  }
+  if (started && !modalOpen && !busy) updateRaid(dt);
+  updatePlayer(dt);
+  for (let i = particles.length - 1; i >= 0; i--) { const q = particles[i]; q.life -= dt; q.x += q.vx*dt; q.y += q.vy*dt; q.vy += q.g*dt; q.vx *= 0.96; if (q.life <= 0) particles.splice(i, 1); }
+  updateWeather(dt);
+  drawWorld();
+  present();
+  for (let i = floats.length - 1; i >= 0; i--) {
+    const f = floats[i]; f.life -= dt; f.y -= 14*dt;
+    f.el.style.left = ((f.x - camX)*SCALE) + 'px'; f.el.style.top = ((f.y - camY)*SCALE) + 'px'; f.el.style.opacity = Math.min(1, f.life*1.5);
+    if (f.life <= 0) { f.el.remove(); floats.splice(i, 1); }
+  }
+  hudT -= dt;
+  if (hudT <= 0 && started) { hudT = 0.15; renderHUD(); renderInfo(); renderHint(); if (!modalOpen) renderHotbar(); }
+  saveT += dt; if (saveT > 20 && started) { saveT = 0; save(); }
+  requestAnimationFrame(frame);
+}
+
+// ============================================================ BOOT
+// generated UI images as pixel 9-slice skins (source slice px, drawn at 2x)
+const SKIN = {panel:['ui_panel',8], frame:['ui_frame',6], slot:['ui_slot',6], 'slot-sel':['ui_slot_sel',6], btn:['ui_button',5], 'btn-hot':['ui_button_hot',5], 'btn-gold':['ui_button_gold',5], tab:['ui_button',5]};
+const SKIN_VARS = {ps:['panel'], fs:['frame'], ss:['slot'], bs:['btn'], ts:['tab']};
+function applySkin(){
+  const r = document.documentElement.style;
+  for (const k in SKIN) r.setProperty('--ui-' + k, `url(${ASSETS[SKIN[k][0]]})`);
+  for (const v in SKIN_VARS) { const s = SKIN[SKIN_VARS[v][0]][1]; r.setProperty('--' + v, String(s)); r.setProperty('--' + v[0] + 'b', (s*2) + 'px'); }
+}
+$('menu').addEventListener('mousedown', e => {
+  const b = e.target.closest('button'); if (!b || !started || busy) return;
+  const m = b.dataset.m;
+  if (m === 'inv') openPanel('inv');
+  else if (m === 'help') openPanel('help');
+  else if (m === 'fert') { overlay = !overlay; toast(overlay ? '지력 오버레이 켜짐' : '지력 오버레이 꺼짐'); }
+  else if (m === 'save') { save(); toast('저장되었습니다'); }
+});
+async function boot(){
+  applySkin();
+  try { await document.fonts.load('16px NeoDunggeunmo', '가A'); } catch(e){}
+  await loadAssets();
+  S = load() || newState();
+  const fixItems = () => { S.items = Object.assign({pest:0, fert:0, sprinkler:0, fence:0, turret:0}, S.items); S.res = Object.assign({stone:0, crystal:0}, S.res); for (const k in S.research) if (!RES[k]) delete S.research[k];
+    if (!Array.isArray(S.hotbar)) { S.hotbar = DEFAULT_HOTBAR.slice(); S.tool = 0; }
+    if (S.farmV !== 3) { S.farms = {}; S.farmV = 3; S.player.x = 6*T + 16; S.player.y = 6*T + 24; setTimeout(() => toast('농장이 6x6 구역 방식으로 바뀌어 새로 조성되었습니다'), 1500); }
+  };
+  fixItems();
+  const hasSave = !!load();
+  $('btnCont').style.display = hasSave ? '' : 'none';
+  resize();
+  GLR = initGL();
+  addEventListener('resize', resize);
+  const start = fresh => {
+    if (fresh) { S = newState(); localStorage.removeItem(SAVE_KEY); }
+    fixItems(); aliens.length = 0; shots.length = 0; raid = null;
+    farm(); started = true; $('title').style.display = 'none'; document.body.classList.add('playing');
+    renderHUD(); renderHotbar();
+    toast(fresh ? '프리지아에 정착했습니다. 첫 농사를 시작해볼까요?' : '돌아오신 것을 환영합니다', '#7ff0ff');
+  };
+  $('btnNew').onclick = () => start(true);
+  $('btnCont').onclick = () => start(false);
+  addEventListener('beforeunload', () => { if (started) save(); });
+  farm();
+  requestAnimationFrame(frame);
+}
+boot();
+</script>
+</body>
+</html>

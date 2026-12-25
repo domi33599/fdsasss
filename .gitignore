@@ -1,0 +1,4 @@
+﻿# Godot cache
+godot_port/.godot/
+# Windows build is over GitHub's 100MB file limit: rebuild with godot_port/export_presets.cfg
+*.exe
